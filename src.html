@@ -55,9 +55,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sc.act{box-shadow:inset 0 0 0 2px var(--acc)}
 .sc label{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .sc b{font-size:24px;font-variant-numeric:tabular-nums}
-.boardwrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
-.board{--cs:calc(min(100cqw,100cqh*8/10)/8);width:calc(var(--cs)*8);height:calc(var(--cs)*10);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(10,1fr);gap:1px;background:#3a2f1a;border:2px solid #3a2f1a;border-radius:6px}
-.cell{position:relative;background:#fffaf0;display:grid;place-items:center;color:#2a2110;font-weight:900;font-size:calc(var(--cs)*.62)}
+.boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.board{--cs:42px;width:calc(var(--cs)*8);height:calc(var(--cs)*10);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1px;background:#3a2f1a;border:2px solid #3a2f1a;border-radius:6px}
+.cell{min-width:0;min-height:0;position:relative;background:#fffaf0;display:grid;place-items:center;color:#2a2110;font-weight:900;font-size:calc(var(--cs)*.62)}
 .cell.blk{background:#1b1e48}
 .cell.hl{background:#fff0b8}
 .cell.cur{background:#ffd34d;outline:2px solid #e08a00;outline-offset:-2px;z-index:3}
@@ -65,8 +65,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cell.pend{background:#fff;color:#a05a00;box-shadow:inset 0 0 0 3px var(--acc)}
 .cell.pend.bad{animation:shake .3s}
 .cell.just{animation:pop .35s ease-out}
-.cc{position:relative;z-index:2;background:#e9d9ad;color:#3a2a12;display:flex;flex-direction:column;overflow:visible}
-.cl{flex:1;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1.05;position:relative;padding:1px 3px;min-height:0;letter-spacing:-.01em;overflow:visible}
+.cc{min-width:0;min-height:0;position:relative;z-index:2;background:#e9d9ad;color:#3a2a12;display:flex;flex-direction:column;overflow:visible}
+.cl{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.05;position:relative;padding:1px 3px;min-height:0;letter-spacing:-.01em;overflow:visible}.cl span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:normal}.cc.two .cl span{-webkit-line-clamp:2}
 .cc.two .cl+.cl{border-top:1px solid #b79d5f}
 .cl.done{opacity:.4}
 .ar{position:absolute;width:0;height:0}
@@ -126,10 +126,13 @@ food:{name:"Food",icon:"🍕",bank:"pizza|Pepperoni pie;pasta|Spaghetti, e.g.;br
 const GENERAL="area|Region;aloe|Burn soother;eras|Time periods;tree|Oak, e.g.;stare|Gaze;arise|Get up;alone|By oneself;store|Shop;tale|Story;rate|Speed;east|Sunrise dir.;iron|Pressing tool;moon|Night light;star|Sun, e.g.;night|Dark time;light|Not heavy;heart|Pump;water|H2O;earth|Our planet;seat|Chair;tire|Wheel cover;lane|Narrow road;nest|Bird’s home;rain|Drizzle;snow|Winter flakes;wind|Breeze;gold|Medal metal;silver|Second place;stone|Pebble;paper|Printer feed;clock|Time teller;train|Rail vehicle;plane|Flyer;bike|Two-wheeler;otter|Playful swimmer;eagle|Soaring bird;tiger|Striped cat;horse|Stable animal;ocean|Atlantic, e.g.;cloud|Sky puff;storm|Thunder event";
 const GENERAL2="ant|Picnic pest;bee|Honey maker;cow|Dairy animal;dog|Man’s best friend;cat|Pet that purrs;fox|Sly animal;hen|Egg layer;owl|Night bird;pig|Sty animal;rat|Rodent;bus|Public transport;car|Auto;cab|Taxi;van|Delivery vehicle;jet|Fast plane;sun|Day star;sky|Blue above;sea|Salt water;bay|Coastal inlet;hill|Small mount;lake|Inland water;pond|Small pool;road|Highway;hat|Head cover;cap|Baseball topper;bag|Carry-all;box|Container;cup|Mug;key|Lock opener;pen|Writing tool;ink|Pen fluid;map|Route guide;bed|Sleeping spot;rug|Floor cover;lamp|Light source;door|Entry;wall|Room divider;roof|House top;home|Where the heart is;farm|Barn locale;barn|Farm building;corn|Maize;oat|Cereal grain;ham|Cured meat;jam|Toast spread;tea|Cuppa;ice|Frozen water;fire|Flame;calm|Not stormy;fast|Quick;slow|Not quick;warm|Not cool;cold|Chilly;soft|Not hard;loud|Noisy;sad|Blue feeling;happy|Joyful;smile|Grin;laugh|Chuckle;dream|Sleep vision;story|Tale;sleep|Rest;dance|Waltz, e.g.;paint|Brush job;lion|King of beasts;bear|Grizzly;wolf|Howler;deer|Buck or doe;frog|Pond jumper;fish|Gilled swimmer;bird|Winged singer;duck|Quacker;goat|Billy or nanny;seed|Plant starter;leaf|Tree part;rose|Thorny bloom;sand|Beach grains;dust|Fine dirt;mud|Wet earth;sea|Ocean;ear|Hearing organ;eye|Seeing organ;arm|Limb;leg|Walking limb;toe|Foot digit;lip|Mouth part;nose|Smeller;hand|Palm site;foot|Shoe filler;head|Hat spot";
 const TKEYS=Object.keys(THEMES);
+const VOCAB_STR=__VOCAB__;
 const ALLE=new Map();
-function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");if(!ALLE.has(a))ALLE.set(a,{a,c,t})}}
+for(const p of VOCAB_STR.split(";")){const[a,c,l]=p.split("|");if(a&&c)ALLE.set(a,{a,c,l:l||c,t:"wn"})}
+function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");ALLE.set(a.trim(),{a:a.trim(),c:c.trim(),l:c.trim(),t})}}
 TKEYS.forEach(k=>parseBank(THEMES[k].bank,k));parseBank(GENERAL,"gen");parseBank(GENERAL2,"gen");
-const ENT=[...ALLE.values()];
+const ENT=[...ALLE.values()].filter(e=>/^[a-z]{3,7}$/.test(e.a));
+const BYLEN={};for(const e of ENT)(BYLEN[e.a.length]=BYLEN[e.a.length]||[]).push(e.a);
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
 const $=s=>document.querySelector(s);
@@ -137,87 +140,98 @@ function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.im
 let G=null,pend=new Map(),sel=null,cursor=null,actW=-1;
 function rnd(){G.rs=(G.rs+0x6D2B79F5)|0;let t=G.rs;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-/* ---------- puzzle generator ---------- */
-function tryGen(theme){
- const ch=Array(NC).fill(""),dirs=Array(NC).fill(0),clue=Array(NC).fill(null),words=[],used=new Set();
- const inb=(r,c)=>r>=0&&c>=0&&r<R&&c<C;
- const tp=shuffle(ENT.filter(e=>e.t===theme)),op=shuffle(ENT.filter(e=>e.t!==theme));
- // basic geometric/crossing check; returns crossings or -1
- function can(a,r,c,dir){
-  const dr=dir===2?1:0,dc=dir===1?1:0,n=a.length,r2=r+dr*(n-1),c2=c+dc*(n-1);
-  if(!inb(r,c)||!inb(r2,c2))return-1;
-  const pr=r-dr,pc=c-dc;if(!inb(pr,pc))return-1;const pi=pr*C+pc;
-  if(ch[pi])return-1;if(clue[pi]&&clue[pi][dir-1]>=0)return-1;
-  const ar=r2+dr,ac=c2+dc;if(inb(ar,ac)&&ch[ar*C+ac])return-1;
-  let x=0;
-  for(let i=0;i<n;i++){
-   const idx=(r+dr*i)*C+c+dc*i;
-   if(ch[idx]){if(ch[idx]!==a[i]||(dirs[idx]&dir))return-1;x++}
-   else if(clue[idx])return-1;
+/* ---------- puzzle generator (dense arrow grid) ---------- */
+function runsOf(L,line){const runs=[];let cur=[];for(const i of line){if(L[i])cur.push(i);else{if(cur.length)runs.push(cur);cur=[]}}if(cur.length)runs.push(cur);return runs}
+function slotsOf(L){
+ const slots=[];
+ for(let r=1;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=3)slots.push({cells:run,dir:"a",clueCell:run[0]-1})}
+ for(let c=1;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=3)slots.push({cells:run,dir:"d",clueCell:run[0]-C})}
+ return slots;
+}
+function analyze(L){
+ const hr=new Int8Array(NC),vr=new Int8Array(NC);let cst=0;
+ for(let r=1;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line)){if(run.length===2)cst+=3;else if(run.length>7)cst+=run.length-7;run.forEach(i=>hr[i]=run.length)}}
+ for(let c=1;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line)){if(run.length===2)cst+=3;else if(run.length>7)cst+=run.length-7;run.forEach(i=>vr[i]=run.length)}}
+ let deadI=0,deadB=0,clues=0;
+ for(let i=1;i<NC;i++){
+  const r=Math.floor(i/C),c=i%C;
+  if(L[i]){if(hr[i]<3&&vr[i]<3)cst+=3}
+  else{const rt=c+1<C&&L[i+1]&&hr[i+1]>=3,dn=r+1<R&&L[i+C]&&vr[i+C]>=3;if(!rt&&!dn){if(r>=1&&c>=1)deadI++;else deadB++}if(r>=1&&c>=1)clues++}
+ }
+ cst+=3*deadI;if(deadB>6)cst+=deadB-6;if(clues<11)cst+=11-clues;if(clues>17)cst+=clues-17;
+ return cst;
+}
+function template(){
+ for(let t=0;t<60;t++){
+  const L=new Uint8Array(NC);
+  for(let r=1;r<R;r++)for(let c=1;c<C;c++)L[r*C+c]=rnd()<0.2?0:1;
+  let cur=analyze(L);
+  for(let it=0;it<6000&&cur>0;it++){
+   const r=1+Math.floor(rnd()*(R-1)),c=1+Math.floor(rnd()*(C-1)),i=r*C+c;
+   L[i]^=1;const n=analyze(L);
+   if(n<=cur||rnd()<0.03)cur=n;else L[i]^=1;
   }
-  return x;
+  if(cur===0)return L;
  }
- // full check: tentatively place, make sure every new run of 2+ letters is a word (placed or a clued bank word)
- function tryPlace(e,r,c,dir){
-  const dr=dir===2?1:0,dc=dir===1?1:0,n=e.a.length,newCells=[];
-  for(let i=0;i<n;i++){const idx=(r+dr*i)*C+c+dc*i;if(!ch[idx]){ch[idx]=e.a[i];newCells.push(idx)}}
-  const undo=()=>{for(const i of newCells)ch[i]=""};
-  const extra=[],seen=new Set();
-  const pd=dir===1?2:1; // perpendicular dir bit
-  const pdr=pd===2?1:0,pdc=pd===1?1:0;
-  for(const idx of newCells){
-   let rr=Math.floor(idx/C),cc=idx%C;
-   while(inb(rr-pdr,cc-pdc)&&ch[(rr-pdr)*C+cc-pdc]){rr-=pdr;cc-=pdc}
-   const sr=rr,sc=cc;let str="";const cells=[];
-   while(inb(rr,cc)&&ch[rr*C+cc]){str+=ch[rr*C+cc];cells.push(rr*C+cc);rr+=pdr;cc+=pdc}
-   if(cells.length<2)continue;
-   if(seen.has(cells[0]))continue;seen.add(cells[0]);
-   const ent=ALLE.get(str);
-   if(!ent||used.has(str)||str===e.a){undo();return false}
-   if(cells.some(i=>dirs[i]&pd)){undo();return false}
-   const pr=sr-pdr,pc=sc-pdc;if(!inb(pr,pc)){undo();return false}
-   const pi=pr*C+pc;
-   if(ch[pi]||(clue[pi]&&clue[pi][pd-1]>=0)){undo();return false}
-   extra.push({e:ent,r:sr,c:sc,dir:pd});
+ return null;
+}
+function solveGrid(L,themeWords,budget){
+ const slots=slotsOf(L),grid=Array(NC).fill("");
+ const through=Array.from({length:NC},()=>[]);
+ slots.forEach((s,si)=>s.cells.forEach((c,k)=>through[c].push([si,k])));
+ slots.forEach(s=>{s.cand=shuffle(BYLEN[s.cells.length].slice());s.word=null});
+ let calls=0;
+ function apply(si,w){
+  const s=slots[si],newCells=[];
+  for(let k=0;k<w.length;k++){const c=s.cells[k];if(grid[c]&&grid[c]!==w[k])return null;if(!grid[c])newCells.push(c)}
+  s.word=w;for(const c of newCells)grid[c]=w[s.cells.indexOf(c)];
+  const touched=[];let ok=true;
+  for(const c of newCells)for(const[sj,k]of through[c]){const t=slots[sj];if(t.word)continue;const ch=grid[c];const nw=t.cand.filter(x=>x[k]===ch&&x!==w);touched.push([t,t.cand]);t.cand=nw;if(!nw.length)ok=false}
+  if(ok)for(const t of slots)if(!t.word&&t.cells.length===w.length&&t.cand.includes(w)){touched.push([t,t.cand]);t.cand=t.cand.filter(x=>x!==w)}
+  if(ok)for(const t of slots)if(!t.word&&!t.cand.length){ok=false;break}
+  const undo=()=>{for(let i=touched.length-1;i>=0;i--)touched[i][0].cand=touched[i][1];for(const c of newCells)grid[c]="";s.word=null};
+  if(!ok){undo();return null}
+  return undo;
+ }
+ for(const tw of themeWords){
+  const idxs=shuffle(slots.map((s,i)=>i).filter(i=>!slots[i].word&&slots[i].cells.length===tw.length));
+  for(const si of idxs)if(slots[si].cand.includes(tw)&&apply(si,tw))break;
+ }
+ function rec(){
+  if(++calls>budget)return false;
+  let bi=-1,bn=1e9;
+  for(let i=0;i<slots.length;i++){const s=slots[i];if(s.word)continue;if(s.cand.length<bn){bn=s.cand.length;bi=i}}
+  if(bi<0)return true;if(bn===0)return false;
+  for(const w of slots[bi].cand.slice(0,25)){
+   const u=apply(bi,w);
+   if(u){if(rec())return true;u()}
+   if(calls>budget)return false;
   }
-  // two extra words must not share a clue slot
-  const slots=new Set(extra.map(x=>((x.r-(x.dir===2?1:0))*C+x.c-(x.dir===1?1:0))+":"+x.dir));
-  if(slots.size!==extra.length){undo();return false}
-  // main predecessor can't collide with an extra's predecessor in same dir (different dirs, fine)
-  commit(e,r,c,dir,true);
-  for(const x of extra)commit(x.e,x.r,x.c,x.dir,true);
-  return extra.length+1;
+  return false;
  }
- function commit(e,r,c,dir){
-  const dr=dir===2?1:0,dc=dir===1?1:0,cells=[];
-  for(let i=0;i<e.a.length;i++){const idx=(r+dr*i)*C+c+dc*i;ch[idx]=e.a[i];dirs[idx]|=dir;cells.push(idx)}
-  const pi=(r-dr)*C+c-dc;if(!clue[pi])clue[pi]=[-1,-1];clue[pi][dir-1]=words.length;
-  words.push({ans:e.a,text:e.c,dir:dir===1?"a":"d",cells,theme:e.t===theme,clueCell:pi,done:false});used.add(e.a);
- }
- const f=tp.find(e=>e.a.length>=5&&e.a.length<=7);
- commit(f,1+Math.floor(rnd()*(R-2)),1,1);
- for(let it=0;it<1500&&words.length<26;it++){
-  const pool=rnd()<.7?tp:op;const e=pool[Math.floor(rnd()*pool.length)];
-  if(used.has(e.a))continue;
-  const opts=[];
-  for(let idx=0;idx<NC;idx++){
-   if(!ch[idx]||dirs[idx]===3)continue;
-   const dir=dirs[idx]===1?2:1,cr=Math.floor(idx/C),cc=idx%C;
-   for(let i=0;i<e.a.length;i++)if(e.a[i]===ch[idx]){
-    const r=cr-(dir===2?i:0),c=cc-(dir===1?i:0),x=can(e.a,r,c,dir);
-    if(x>=1)opts.push({r,c,dir,x:x+rnd()});
-   }
-  }
-  if(!opts.length)continue;
-  opts.sort((a,b)=>b.x-a.x);
-  for(let j=0;j<Math.min(opts.length,12);j++){const o=opts[j];if(tryPlace(e,o.r,o.c,o.dir))break}
- }
- return{ch,clue,words};
+ return rec()?{grid,slots}:null;
 }
 function genPuzzle(theme){
- let best=null,bs=-1;
- for(let a=0;a<160;a++){const p=tryGen(theme);const s=p.ch.filter(Boolean).length+3*p.words.length;if(s>bs){bs=s;best=p}if(best.ch.filter(Boolean).length>=48)break}
- return best;
+ const tws=shuffle(ENT.filter(e=>e.t===theme).map(e=>e.a));
+ for(let att=0;att<240;att++){
+  const tw=tws.slice(0,att<30?6:att<60?4:att<100?2:0);
+  const L=template();if(!L)continue;
+  for(let k=0;k<4;k++){
+   const res=solveGrid(L,tw,3500);
+   if(res){
+    const ch=Array(NC).fill(""),clue=Array(NC).fill(null),words=[];
+    res.grid.forEach((x,i)=>{if(L[i])ch[i]=x});
+    for(const s of res.slots){
+     const e=ALLE.get(s.word);
+     if(!clue[s.clueCell])clue[s.clueCell]=[-1,-1];
+     clue[s.clueCell][s.dir==="a"?0:1]=words.length;
+     words.push({ans:s.word,text:e.c,long:e.l,dir:s.dir,cells:s.cells,theme:e.t===theme,clueCell:s.clueCell,done:false});
+    }
+    return{ch,clue,words};
+   }
+  }
+ }
+ throw new Error("puzzle generation failed");
 }
 /* ---------- game state ---------- */
 const FILLP={easy:.38,medium:.26,hard:.15};
@@ -321,12 +335,13 @@ const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function usedRack(){return new Set(pend.values())}
 function clHtml(wi,two){
  const w=G.words[wi],t=w.text,L=t.length;
- const f=two?(L<=11?.19:L<=16?.165:.145):(L<=9?.25:L<=14?.2:.17);
- return`<div class="cl ${w.done?"done":""}"><span style="font-size:calc(var(--cs)*${f})">${esc(t.toUpperCase())}</span><u class="ar ${w.dir}"></u></div>`;
+ let f=two?(L<=11?.19:L<=18?.16:.14):(L<=9?.25:L<=16?.2:L<=26?.17:.15);
+ const mw=Math.max(...t.split(/\s+/).map(x=>x.length));f=Math.max(.125,Math.min(f,.8/(mw*.72)));const brk=mw*.72*f>.86;
+ return`<div class="cl ${w.done?"done":""}"><span style="font-size:calc(var(--cs)*${f})${brk?";overflow-wrap:anywhere":""}">${esc(t.toUpperCase())}</span><u class="ar ${w.dir}"></u></div>`;
 }
 function bannerText(){
  if(actW<0)return null;const w=G.words[actW];
- return(w.dir==="a"?"→ ":"↓ ")+w.text+" ("+w.ans.length+")";
+ return(w.dir==="a"?"→ ":"↓ ")+(w.long||w.text)+" ("+w.ans.length+")";
 }
 function renderGame(){
  const g=G;
@@ -364,10 +379,13 @@ function renderGame(){
  <div class="status"><div class="s1 ${cl}">${esc(s1||"")}</div><div class="s2">${esc(s2||"")}</div></div>
  <div class="rack" id="rack">${rack}</div>
  <div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${pend.size&&!g.busy&&!g.over?"":"disabled"}>Play</button></div>`;
+ fit();
  $("#board").onclick=e=>{const c=e.target.closest("[data-i]");if(c)onCell(+c.dataset.i)};
  $("#rack").onclick=e=>{const c=e.target.closest(".rt");if(c)onRack(+c.dataset.k)};
  g.badCells=null;
 }
+function fit(){const w=$(".boardwrap"),b=$("#board");if(!w||!b)return;const cs=Math.floor(Math.min((w.clientWidth-6)/C,(w.clientHeight-6)/R)*10)/10;b.style.setProperty("--cs",Math.max(cs,20)+"px")}
+addEventListener("resize",()=>{try{fit()}catch(e){}});addEventListener("orientationchange",()=>setTimeout(()=>{try{fit()}catch(e){}},200));
 function nextEmpty(wi,after){
  const w=G.words[wi];let started=after<0;
  for(const i of w.cells){if(!started){if(i===after)started=true;continue}if(!G.fill[i]&&!pend.has(i))return i}
