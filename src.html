@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crosstile — Daily Word Board</title>
+<meta name="claude:search" content="Crosstile is a Scrabble-style crossword tile game for phones. Each turn you get a rack of five letters and build words that connect to a themed board, earning points for premium squares, word length, combos, theme words and using all five tiles. It has a daily challenge with streaks, themed puzzles (movies, sports, TV, places, history, music, science, food), three difficulty levels and a turn-based match against an AI opponent.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crosstile">
+<meta name="theme-color" content="#12142b">
+<style>
+:root{--bg:#12142b;--panel:#1d2044;--panel2:#262a55;--ink:#f4eddc;--mut:#9ea3c9;--acc:#ffc247;--good:#4cd08a;--bad:#ff6b6b;--tile1:#fbe9bf;--tile2:#e9c987;--tw:#e0554a;--dw:#ef9aa0;--tl:#2e7fd4;--dl:#8cc4f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px)}
+/* HOME */
+.home{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.logo{text-align:center;padding:10px 0 2px}
+.logo h1{margin:0;font-size:38px;letter-spacing:.08em;font-weight:900}
+.logo h1 span{display:inline-block;background:linear-gradient(160deg,var(--tile1),var(--tile2));color:#3a2a12;border-radius:7px;padding:0 6px;margin:0 1px;box-shadow:0 3px 0 #b48f4b}
+.logo p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.card{background:var(--panel);border-radius:18px;padding:14px}
+.daily{background:linear-gradient(135deg,#3b2a73,#232a66);border:1px solid #5b4aa8;display:flex;gap:12px;align-items:center}
+.daily .ic{font-size:40px;width:60px;height:60px;background:#ffffff18;border-radius:16px;display:grid;place-items:center;flex:none}
+.daily .tx{flex:1;min-width:0}.daily h2{margin:0;font-size:18px}.daily .sub{color:#cfc8ff;font-size:13px;margin-top:2px}
+.streak{margin-top:5px;font-size:13px;color:var(--acc);font-weight:700}
+.btn{background:var(--acc);color:#2a1d05;font-weight:800;border-radius:14px;padding:12px 16px;font-size:16px;box-shadow:0 3px 0 #b8861c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8861c}
+.btn.sec{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #161833}
+.btn.sec:active{box-shadow:0 1px 0 #161833}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 0;border-radius:10px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.dnote{font-size:12.5px;color:var(--mut);text-align:center;margin-top:-4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modebtn{background:var(--panel);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.modebtn b{font-size:16px}.modebtn span{font-size:12.5px;color:var(--mut)}.modebtn .e{font-size:26px}
+.modebtn:active{background:var(--panel2)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* GAME */
+.gtop{display:flex;align-items:center;gap:8px;height:38px}
+.gtop .x{width:38px;height:38px;border-radius:12px;background:var(--panel);font-size:18px}
+.gtop .ttl{flex:1;text-align:center;font-weight:800;font-size:15px}
+.gtop .ttl small{display:block;font-weight:600;color:var(--mut);font-size:11.5px}
+.gtop .hp{min-width:38px;height:38px;border-radius:12px;background:var(--panel);font-size:16px;font-weight:700}
+.scores{display:flex;gap:8px;margin:6px 0}
+.sc{flex:1;background:var(--panel);border-radius:14px;padding:6px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.sc.act{box-shadow:inset 0 0 0 2px var(--acc)}
+.sc label{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.sc b{font-size:24px;font-variant-numeric:tabular-nums}
+.sc.stars b{font-size:17px;color:var(--acc);letter-spacing:2px}
+.boardwrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+.board{--cs:calc(min(100cqw,100cqh)/11);width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);gap:2px;background:#0b0c1e;padding:2px;border-radius:10px}
+.cell{position:relative;border-radius:4px;background:#2a2e5c;display:grid;place-items:center;font-size:calc(var(--cs)*.27);font-weight:800;color:#ffffffcc}
+.cell.TW{background:var(--tw)}.cell.DW{background:var(--dw);color:#5b1d22}.cell.TL{background:var(--tl)}.cell.DL{background:var(--dl);color:#0e3558}
+.cell.cur{outline:3px solid var(--acc);outline-offset:-2px;z-index:2}
+.cell.hint{outline:3px dashed var(--good)}
+.tile{position:absolute;inset:0;border-radius:5px;background:linear-gradient(160deg,var(--tile1),var(--tile2));color:#3a2a12;display:grid;place-items:center;box-shadow:0 2px 0 #a8863f}
+.tile b{font-size:calc(var(--cs)*.6);line-height:1;font-weight:900}
+.tile i{position:absolute;right:calc(var(--cs)*.09);bottom:calc(var(--cs)*.04);font-style:normal;font-size:calc(var(--cs)*.26);font-weight:800}
+.tile.seed{background:linear-gradient(160deg,#cfd6ff,#9aa6ee);box-shadow:0 2px 0 #5f6bb8}
+.tile.pend{background:linear-gradient(160deg,#fff4cf,#ffd36b);outline:3px solid var(--acc);outline-offset:-1px;z-index:3}
+.tile.mymv{box-shadow:0 2px 0 #a8863f,inset 0 0 0 2px var(--good)}
+.tile.aimv{box-shadow:0 2px 0 #a8863f,inset 0 0 0 2px #b77bff}
+.star{font-size:calc(var(--cs)*.6);color:#fff}
+.status{min-height:38px;margin:6px 0 4px;text-align:center;font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+.status .s1{font-weight:800}.status .s2{color:var(--mut);font-size:12.5px}
+.s1.good{color:var(--good)}.s1.bad{color:var(--bad)}.s1.soft{color:var(--mut)}
+.rack{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.rt{position:relative;width:clamp(48px,15.5vw,68px);aspect-ratio:1;border-radius:12px;background:linear-gradient(160deg,var(--tile1),var(--tile2));color:#3a2a12;box-shadow:0 4px 0 #a8863f;display:grid;place-items:center;transition:transform .1s}
+.rt b{font-size:clamp(26px,8.4vw,38px);font-weight:900}.rt i{position:absolute;right:7px;bottom:4px;font-style:normal;font-size:12px;font-weight:800}
+.rt.sel{transform:translateY(-8px);outline:3px solid var(--acc)}
+.rt.used{opacity:.18;box-shadow:none}
+.acts{display:flex;gap:8px}
+.acts .btn{padding:11px 0;font-size:14.5px;flex:1}
+.acts .btn.big{flex:2.2;font-size:17px}
+.acts .btn small{display:block;font-size:10px;font-weight:700;opacity:.7}
+/* modal / toast */
+#modal{position:fixed;inset:0;background:#05061488;display:none;align-items:flex-end;justify-content:center;z-index:20;backdrop-filter:blur(3px)}
+#modal.on{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 6px;font-size:22px}.sheet p{color:var(--mut);margin:6px 0;line-height:1.4;font-size:14.5px}
+.sheet .row{margin-top:12px}
+.big{font-size:54px;font-weight:900;text-align:center;line-height:1}
+.stars3{text-align:center;font-size:34px;color:var(--acc);letter-spacing:6px;margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.kv div{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
+.kv b{display:block;font-size:22px}.kv span{font-size:12px;color:var(--mut)}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.themes button{background:var(--panel2);border-radius:14px;padding:12px;text-align:left;font-weight:700;display:flex;gap:8px;align-items:center}
+.themes button:active{background:#343a72}
+table.rules{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.rules td{padding:5px 4px;border-bottom:1px solid #ffffff14}table.rules td:last-child{text-align:right;color:var(--acc);font-weight:800}
+pre.share{background:var(--panel2);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;top:max(env(safe-area-inset-top),12px);transform:translate(-50%,-80px);background:#000d;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:30;transition:transform .25s;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const WORDS_STR="__WORDS__";
+const EASY_STR="__EASY__";
+const N=11,CENTER=60;
+const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
+const DIST="a9b2c2d4e12f2g3h2i9j1k1l4m2n6o8p2q1r6s4t6u4v2w2x1y2z1";
+const isV=c=>"aeiou".includes(c);
+const THEMES={
+movies:{name:"Movies",icon:"🎬",words:"movie film actor scene oscar trailer cinema director script sequel studio camera popcorn hero villain drama comedy horror action western cast credits premiere stunt screen plot producer actress musical cartoon classic ticket theater avatar titanic jaws rocky alien matrix casino gladiator frozen shrek bambi aladdin".split(" ")},
+sports:{name:"Sports",icon:"⚽",words:"soccer tennis hockey golf rugby boxing cricket swim racing skiing surfing archery fencing rowing sprint marathon goal score referee coach team league stadium trophy medal penalty tackle dribble serve baseball basketball football volleyball athlete champion playoff relay javelin diving wrestle cycling skating bowling umpire".split(" ")},
+tv:{name:"TV Shows",icon:"📺",words:"sitcom series drama comedy episode season finale remote channel network anchor host reality cable streaming pilot rerun studio sketch news weather quiz cartoon soap show sponsor ratings binge viewer screen antenna broadcast premiere cast crew spinoff trailer".split(" ")},
+places:{name:"Places",icon:"🌍",words:"paris london tokyo rome cairo berlin madrid sydney mumbai dubai moscow lima oslo texas canada mexico brazil egypt india japan china spain italy france africa europe asia island desert forest mountain river ocean valley harbor beach canyon jungle prairie glacier volcano tundra city village capital border airport".split(" ")},
+history:{name:"History",icon:"🏛️",words:"empire king queen castle knight battle pharaoh pyramid roman viking revolt treaty crusade dynasty colony feudal medieval ancient monarch emperor republic senate siege sword armor scroll ruins trade explorer conquest kingdom throne tribe plague relic legend century rebel freedom liberty congress pilgrim caesar napoleon lincoln columbus".split(" ")},
+music:{name:"Music",icon:"🎸",words:"guitar piano drums violin singer melody rhythm chorus album concert lyric tempo harmony band jazz rock blues opera tune song bass flute cello trumpet harp choir solo duet beat chord scale note record vinyl radio stage encore ballad anthem reggae techno country soul folk pop rap tenor drummer".split(" ")},
+science:{name:"Science",icon:"🔬",words:"atom cell gene energy force gravity planet galaxy comet orbit lab theory matter molecule oxygen carbon helium neutron proton electron photon quantum fossil species biology chemistry physics robot laser magnet circuit plasma vacuum climate ecology enzyme virus vaccine neuron lunar solar crystal element formula".split(" ")},
+food:{name:"Food",icon:"🍕",words:"pizza pasta bread cheese butter sugar salad apple banana orange lemon grape mango peach berry tomato potato onion garlic pepper steak burger sushi taco noodle rice bean soup cookie cake pie honey chocolate coffee tea juice milk egg bacon chicken salmon shrimp waffle pancake muffin cereal yogurt".split(" ")}
+};
+const TKEYS=Object.keys(THEMES);
+const DICT=new Set(WORDS_STR.split(" "));
+TKEYS.forEach(k=>{THEMES[k].set=new Set(THEMES[k].words);THEMES[k].words.forEach(w=>DICT.add(w))});
+const WORDS=[...DICT].filter(w=>w.length<=9);
+const EASYW=[...new Set(EASY_STR.split(" ").concat("an at as be by do go he if in is it me my no of on or so to up us we".split(" ")))].filter(w=>DICT.has(w));
+// premium squares (symmetric)
+const PREM=Array(N*N).fill("");
+(function(){const put=(r,c,t)=>{for(const[a,b]of[[r,c],[c,r]])for(const[x,y]of[[a,b],[N-1-a,b],[a,N-1-b],[N-1-a,N-1-b]])PREM[x*N+y]=t};
+put(0,0,"TW");[1,2,3,4].forEach(i=>put(i,i,"DW"));put(1,5,"TL");put(0,3,"DL");put(2,5,"DL");put(4,0,"TL");put(3,3,"DW");PREM[CENTER]="DW";})();
+const PLAB={TW:"3W",DW:"2W",TL:"3L",DL:"2L"};
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
+const $=s=>document.querySelector(s);
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return(h^h>>>16)>>>0}
+let G=null,pend=new Map(),sel=null,cursor=null,hintCells=[];
+function rnd(){G.rs=(G.rs+0x6D2B79F5)|0;let t=G.rs;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+/* ---------- scoring & validation ---------- */
+function evalPlay(board,placed,rs,tset){
+ if(!placed.length)return{ok:false,soft:1,err:"Tap a tile, then a square"};
+ const pm=new Map();for(const p of placed)pm.set(p.r*N+p.c,p.ch);
+ const get=(r,c)=>(r<0||c<0||r>=N||c>=N)?"":(pm.get(r*N+c)||board[r*N+c]);
+ const rows=new Set(placed.map(p=>p.r)),cols=new Set(placed.map(p=>p.c));
+ let dir="h";
+ if(placed.length>1){
+  if(rows.size===1)dir="h";else if(cols.size===1)dir="v";else return{ok:false,soft:1,err:"Keep tiles in one row or column"};
+  if(dir==="h"){const r=placed[0].r,a=Math.min(...cols),b=Math.max(...cols);for(let c=a;c<=b;c++)if(!get(r,c))return{ok:false,soft:1,err:"No gaps between tiles"}}
+  else{const c=placed[0].c,a=Math.min(...rows),b=Math.max(...rows);for(let r=a;r<=b;r++)if(!get(r,c))return{ok:false,soft:1,err:"No gaps between tiles"}}
+ }
+ const run=(r,c,d)=>{const dr=d==="v"?1:0,dc=d==="h"?1:0;while(get(r-dr,c-dc)){r-=dr;c-=dc}const cells=[];while(get(r,c)){cells.push(r*N+c);r+=dr;c+=dc}return cells};
+ const words=[];
+ if(placed.length===1){const p=placed[0];for(const d of["h","v"]){const w=run(p.r,p.c,d);if(w.length>1)words.push(w)}}
+ else{words.push(run(placed[0].r,placed[0].c,dir));const od=dir==="h"?"v":"h";for(const p of placed){const w=run(p.r,p.c,od);if(w.length>1)words.push(w)}}
+ if(!words.length||!words.some(w=>w.some(i=>board[i])))return{ok:false,soft:1,err:"Connect to letters already on the board"};
+ const strs=words.map(w=>w.map(i=>pm.get(i)||board[i]).join(""));
+ for(const s of strs)if(!DICT.has(s))return{ok:false,err:s.toUpperCase()+" isn’t in the dictionary"};
+ let base=0;
+ for(const w of words){let sum=0,mult=1;for(const i of w){const ch=pm.get(i)||board[i];let v=VAL[ch];if(pm.has(i)){const p=PREM[i];if(p==="DL")v*=2;else if(p==="TL")v*=3;else if(p==="DW")mult*=2;else if(p==="TW")mult*=3}sum+=v}base+=sum*mult}
+ const bd=[{t:"Words",v:base}];let total=base;
+ const mainLen=placed.length===1?Math.max(...words.map(w=>w.length)):words[0].length;
+ const lb=mainLen>=8?25:mainLen===7?15:mainLen===6?10:mainLen===5?5:0;
+ if(lb){bd.push({t:mainLen+"-letter word",v:lb});total+=lb}
+ if(words.length>1){const cb=5*(words.length-1);bd.push({t:words.length+" words at once",v:cb});total+=cb}
+ if(rs>=5&&placed.length===rs){bd.push({t:"All "+rs+" tiles",v:25});total+=25}
+ let th=0;if(tset)for(const s of strs)if(tset.has(s))th+=10;
+ if(th){bd.push({t:"Theme word",v:th});total+=th}
+ const main=strs.slice().sort((a,b)=>b.length-a.length)[0];
+ return{ok:true,score:total,words:strs,main,breakdown:bd};
+}
+/* ---------- move generator (AI + hints) ---------- */
+function genMoves(board,rack,list,tset){
+ const rc=new Int8Array(26);for(const ch of rack)rc[ch.charCodeAt(0)-97]++;
+ const moves=[];
+ for(let dir=0;dir<2;dir++)for(let line=0;line<N;line++){
+  const L=[],A=[];
+  for(let i=0;i<N;i++){
+   const idx=dir===0?line*N+i:i*N+line;L.push(board[idx]);
+   let an=!!board[idx];
+   if(!an){const a=line>0?(dir===0?board[(line-1)*N+i]:board[i*N+line-1]):"",b=line<N-1?(dir===0?board[(line+1)*N+i]:board[i*N+line+1]):"";an=!!(a||b)}
+   A.push(an);
+  }
+  if(!A.some(Boolean))continue;
+  for(const w of list){
+   const n=w.length;
+   for(let s=0;s+n<=N;s++){
+    if(s>0&&L[s-1])continue;if(s+n<N&&L[s+n])continue;
+    let ok=true,touch=false,used=[];
+    for(let i=0;i<n;i++){
+     const cell=L[s+i],ch=w[i];
+     if(cell){if(cell!==ch){ok=false;break}touch=true}
+     else{const k=ch.charCodeAt(0)-97;if(rc[k]===0){ok=false;break}rc[k]--;used.push(k);if(A[s+i])touch=true}
+    }
+    if(ok&&touch&&used.length){
+     const placed=[];
+     for(let i=0;i<n;i++)if(!L[s+i]){const r=dir===0?line:s+i,c=dir===0?s+i:line;placed.push({r,c,ch:w[i]})}
+     const res=evalPlay(board,placed,rack.length,tset);
+     if(res.ok)moves.push({placed,score:res.score,word:w,res});
+    }
+    for(const k of used)rc[k]++;
+   }
+  }
+ }
+ return moves;
+}
+/* ---------- game setup ---------- */
+const TARGETS={easy:[70,120,170],medium:[90,150,210],hard:[110,180,250]};
+const DIFFNOTE={easy:"Friendlier racks, 3 hints, gentle AI.",medium:"Balanced racks, 1 hint, solid AI.",hard:"Tougher racks, no hints, ruthless AI."};
+function ymd(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailyInfo(){const d=new Date();const idx=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return{date:ymd(d),theme:TKEYS[idx%TKEYS.length],no:idx-20400}}
+function refill(rack,diff){
+ const need=5-rack.length;if(need<=0)return rack;
+ for(let a=0;a<8;a++){
+  const drawn=[];for(let i=0;i<need&&G.bag.length;i++)drawn.push(G.bag.pop());
+  const r=rack.concat(drawn),v=r.filter(isV).length,lo=diff==="easy"?2:1;
+  if((v>=lo&&v<=3)||a===7||!G.bag.length||r.length<5)return r;
+  drawn.forEach(t=>G.bag.splice(Math.floor(rnd()*(G.bag.length+1)),0,t));
+ }
+ return rack;
+}
+function newGame(mode,theme,diff,seedStr){
+ const d=mode==="daily"?"medium":diff;
+ G={mode,theme,diff:d,rs:hash(seedStr||(Math.random()+"|"+Date.now())),board:Array(N*N).fill(""),seedCells:[],bag:[],rack:[],aiRack:[],turn:0,maxTurns:mode==="ai"?8:10,score:0,ai:0,words:[],best:{w:"",s:0},hints:mode==="daily"?1:{easy:3,medium:1,hard:0}[d],last:[],lastBy:"",msg:"",msg2:"",date:ymd(),over:false,busy:false,bingos:0};
+ let m;const bag=[];const re=/([a-z])(\d+)/g;while((m=re.exec(DIST)))for(let i=0;i<+m[2];i++)bag.push(m[1]);
+ for(let i=bag.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+ G.bag=bag;
+ const pool=THEMES[theme].words.filter(w=>w.length>=5&&w.length<=7);
+ const sw=pool[Math.floor(rnd()*pool.length)];const st=5-Math.floor((sw.length-1)/2);
+ for(let i=0;i<sw.length;i++){G.board[5*N+st+i]=sw[i];G.seedCells.push(5*N+st+i)}
+ G.rack=refill([],d);if(mode==="ai")G.aiRack=refill([],"medium");
+ G.msg="Build off the blue word. Use all 5 tiles for +25!";
+ pend=new Map();sel=null;cursor=null;hintCells=[];
+ save();renderGame();
+}
+function save(){if(G&&!G.over)store.set("ct_save",G);}
+/* ---------- stats ---------- */
+function stats(){return Object.assign({games:0,high:0,words:0,longest:"",streak:0,bestStreak:0,last:"",daily:{},vsW:0,vsL:0,vsD:0,bingos:0,bestBy:{}},store.get("ct_stats",{}))}
+function curStreak(st){const t=ymd(),y=ymd(new Date(Date.now()-864e5));return(st.last===t||st.last===y)?st.streak:0}
+/* ---------- UI helpers ---------- */
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+function modal(html,close=true){const m=$("#modal");m.innerHTML='<div class="sheet">'+html+"</div>";m.classList.add("on");m.onclick=e=>{if(e.target===m&&close)closeModal()}}
+function closeModal(){$("#modal").classList.remove("on")}
+function getDiff(){return store.get("ct_diff","medium")}
+function setDiff(d){store.set("ct_diff",d);home()}
+/* ---------- home ---------- */
+function home(){
+ G=G&&G.over?null:G;closeModal();
+ const st=stats(),di=dailyInfo(),T=THEMES[di.theme],done=st.daily[di.date],sv=store.get("ct_save",null),diff=getDiff();
+ const sc=curStreak(st);
+ $("#app").innerHTML=`<div class="home">
+ <div class="logo"><h1><span>C</span><span>R</span><span>O</span><span>S</span><span>S</span>TILE</h1><p>Build words. Chase bonuses. Beat the AI.</p></div>
+ <div class="card daily"><div class="ic">${T.icon}</div><div class="tx"><h2>Daily Challenge #${di.no}</h2><div class="sub">Today’s theme: ${T.name} · same puzzle for everyone</div><div class="streak">🔥 ${sc}-day streak · best ${st.bestStreak}</div></div></div>
+ <button class="btn" onclick="${done!==undefined?"showDailyDone()":"startDaily()"}" style="font-size:18px;padding:14px">${done!==undefined?"✓ Done today · "+done+" pts (view)":"Play today’s puzzle"}</button>
+ ${sv?`<button class="btn sec" onclick="resume()">▶ Continue ${sv.mode==="ai"?"AI match":sv.mode==="daily"?"daily":"puzzle"} · turn ${sv.turn+1}/${sv.maxTurns}</button>`:""}
+ <div class="seg">${["easy","medium","hard"].map(d=>`<button class="${d===diff?"on":""}" onclick="setDiff('${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
+ <div class="dnote">${DIFFNOTE[diff]}</div>
+ <div class="grid2">
+  <button class="modebtn" onclick="pickTheme('theme')"><span class="e">🧩</span><b>Themed Puzzle</b><span>Pick a topic, score 3 stars</span></button>
+  <button class="modebtn" onclick="pickTheme('ai')"><span class="e">🤖</span><b>Play vs AI</b><span>Turn-based, 8 turns each</span></button>
+  <button class="modebtn" onclick="showStats()"><span class="e">🏆</span><b>Stats</b><span>High score, streaks, records</span></button>
+  <button class="modebtn" onclick="showHelp()"><span class="e">❓</span><b>How to play</b><span>Rules & bonuses</span></button>
+ </div></div>`;
+}
+function pickTheme(mode){
+ modal(`<h2>${mode==="ai"?"Play vs AI":"Themed puzzle"}</h2><p>Choose a theme. Words from the theme earn +10, and the starting word on the board comes from it.</p>
+ <div class="themes">${TKEYS.map(k=>`<button onclick="startMode('${mode}','${k}')"><span style="font-size:24px">${THEMES[k].icon}</span>${THEMES[k].name}</button>`).join("")}<button onclick="startMode('${mode}','${TKEYS[Math.floor(Math.random()*TKEYS.length)]}')" style="grid-column:1/3;justify-content:center">🎲 Surprise me</button></div>`);
+}
+function startMode(mode,theme){closeModal();newGame(mode,theme,getDiff())}
+function startDaily(){const di=dailyInfo();newGame("daily",di.theme,"medium","ct-daily-"+di.date)}
+function resume(){G=store.get("ct_save",null);if(!G)return home();pend=new Map();sel=null;cursor=null;hintCells=[];G.busy=false;renderGame();if(G.mode==="ai"&&G.aiPending)aiTurn()}
+function showHelp(){
+ modal(`<h2>How to play</h2><p>You hold <b>5 tiles</b>. Tap a tile, then tap a square (or tap a square first, then a tile). Tiles must sit in one row or column, connect to letters already on the board, and every word formed must be valid. Tap a placed tile to take it back, then press <b>Play</b>.</p>
+ <table class="rules"><tr><td>Letter values</td><td>A=1 … Z=10</td></tr><tr><td>2L / 3L squares</td><td>letter ×2 / ×3</td></tr><tr><td>2W / 3W squares</td><td>word ×2 / ×3</td></tr><tr><td>5-letter word</td><td>+5</td></tr><tr><td>6-letter word</td><td>+10</td></tr><tr><td>7-letter word</td><td>+15</td></tr><tr><td>8+ letter word</td><td>+25</td></tr><tr><td>Complete 2+ words in one move</td><td>+5 each extra</td></tr><tr><td>Use all 5 tiles</td><td>+25</td></tr><tr><td>Theme word</td><td>+10</td></tr></table>
+ <p>Premium squares only count for tiles you place that turn. <b>Swap</b> exchanges your whole rack but uses your turn. <b>Daily</b> keeps a streak of consecutive days you finish the challenge.</p>
+ <div class="row"><button class="btn" onclick="closeModal()">Got it</button></div>`);
+}
+function showStats(){
+ const s=stats();
+ modal(`<h2>Your stats</h2><div class="kv">
+ <div><b>${curStreak(s)}</b><span>Current daily streak</span></div><div><b>${s.bestStreak}</b><span>Longest streak</span></div>
+ <div><b>${s.high}</b><span>High score (solo)</span></div><div><b>${s.games}</b><span>Games played</span></div>
+ <div><b>${s.vsW}-${s.vsL}-${s.vsD}</b><span>vs AI (W-L-D)</span></div><div><b>${s.words}</b><span>Words made</span></div>
+ <div><b>${(s.longest||"–").toUpperCase()}</b><span>Longest word</span></div><div><b>${s.bingos}</b><span>All-5-tile plays</span></div></div>
+ <div class="row"><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function shareText(){
+ const di={date:G.date},T=THEMES[G.theme],st=stats(),stars=starsFor(G.score,G.diff);
+ return`Crosstile Daily ${G.date}\n${T.icon} ${T.name} · ${G.score} pts ${"★".repeat(stars)+"☆".repeat(3-stars)}\n🔥 ${curStreak(st)}-day streak\nBest word: ${(G.best.w||"–").toUpperCase()} (${G.best.s})`;
+}
+function showDailyDone(){
+ const di=dailyInfo(),st=stats();
+ const txt=`Crosstile Daily ${di.date}\n${THEMES[di.theme].icon} ${THEMES[di.theme].name} · ${st.daily[di.date]} pts\n🔥 ${curStreak(st)}-day streak`;
+ modal(`<h2>Today’s daily is done</h2><div class="big">${st.daily[di.date]}</div><p style="text-align:center">Come back tomorrow for a new theme. Keep your streak alive!</p><pre class="share" id="shr">${txt}</pre><div class="row"><button class="btn sec" onclick="copyShare()">Copy result</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function copyShare(){const t=$("#shr").textContent;try{navigator.clipboard.writeText(t).then(()=>toast("Copied!"),()=>toast("Select the text to copy"))}catch(e){toast("Select the text to copy")}}
+/* ---------- game screen ---------- */
+const tileHtml=(ch,c)=>`<div class="${c}"><b>${ch.toUpperCase()}</b><i>${VAL[ch]}</i></div>`;
+function starsFor(s,d){const t=TARGETS[d];return s>=t[2]?3:s>=t[1]?2:s>=t[0]?1:0}
+function usedRack(){return new Set(pend.values())}
+function renderGame(){
+ const g=G,tset=THEMES[g.theme].set;
+ const placed=[...pend].map(([i,k])=>({r:Math.floor(i/N),c:i%N,ch:g.rack[k]}));
+ const res=placed.length?evalPlay(g.board,placed,g.rack.length,tset):null;
+ let cells="";
+ for(let i=0;i<N*N;i++){
+  let cls="cell",inner="";const L=g.board[i];
+  if(L)inner=tileHtml(L,"tile "+(g.seedCells.includes(i)?"seed":g.last.includes(i)?(g.lastBy==="ai"?"aimv":"mymv"):""));
+  else if(pend.has(i))inner=tileHtml(g.rack[pend.get(i)],"tile pend pop");
+  else{if(PREM[i])cls+=" "+PREM[i];inner=i===CENTER&&!PREM[i]?"":(i===CENTER?'<span class="star">★</span>':PLAB[PREM[i]]||"")}
+  if(cursor===i)cls+=" cur";
+  cells+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
+ }
+ const used=usedRack();
+ const rack=g.rack.map((ch,k)=>`<div class="rt ${used.has(k)?"used":""} ${sel===k?"sel":""}" data-k="${k}"><b>${ch.toUpperCase()}</b><i>${VAL[ch]}</i></div>`).join("");
+ let s1,cl;
+ if(g.busy){s1="🤖 AI is thinking…";cl="soft"}
+ else if(res){if(res.ok){s1=res.words.map(w=>w.toUpperCase()).join(" + ")+" = "+res.score+" pts";cl="good"}else{s1=res.err;cl=res.soft?"soft":"bad"}}
+ else{s1=g.msg;cl="soft"}
+ const s2=res&&res.ok?res.breakdown.map(b=>b.t+" "+(b.t==="Words"?"":"+")+b.v).join(" · "):(res?"":g.msg2);
+ const stars=starsFor(g.score,g.diff),tg=TARGETS[g.diff];
+ const next=stars<3?tg[stars]:null;
+ const scorebox=g.mode==="ai"
+  ?`<div class="sc ${g.busy?"":"act"}"><label>You</label><b>${g.score}</b></div><div class="sc ${g.busy?"act":""}"><label>🤖 AI</label><b>${g.ai}</b></div>`
+  :`<div class="sc"><label>Score</label><b>${g.score}</b></div><div class="sc stars"><label>${next?"Next ★ at "+next:"Max stars!"}</label><b>${"★".repeat(stars)+"☆".repeat(3-stars)}</b></div>`;
+ const T=THEMES[g.theme],title=g.mode==="daily"?"Daily Challenge":g.mode==="ai"?"vs AI · "+g.diff:"Puzzle · "+g.diff;
+ const canSubmit=!!(res&&res.ok)&&!g.busy&&!g.over;
+ $("#app").innerHTML=`<div class="gtop"><button class="x" onclick="leave()">✕</button><div class="ttl">${T.icon} ${title}<small>${T.name} · Turn ${Math.min(g.turn+1,g.maxTurns)} of ${g.maxTurns} · ${g.bag.length} tiles left</small></div><button class="hp" onclick="showHelp()">?</button></div>
+ <div class="scores">${scorebox}</div>
+ <div class="boardwrap"><div class="board" id="board">${cells}</div></div>
+ <div class="status"><div class="s1 ${cl}">${s1}</div><div class="s2">${s2||""}</div></div>
+ <div class="rack" id="rack">${rack}</div>
+ <div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${canSubmit?"":"disabled"}>Play${res&&res.ok?" +"+res.score:""}</button></div>`;
+ $("#board").onclick=e=>{const c=e.target.closest(".cell");if(c)onCell(+c.dataset.i)};
+ $("#rack").onclick=e=>{const c=e.target.closest(".rt");if(c)onRack(+c.dataset.k)};
+}
+function place(i,k){if(G.busy||G.over||G.board[i]||pend.has(i)||usedRack().has(k))return;pend.set(i,k)}
+function onCell(i){
+ if(G.busy||G.over)return;
+ if(pend.has(i)){pend.delete(i);renderGame();return}
+ if(G.board[i])return;
+ if(sel!==null){place(i,sel);sel=null}else cursor=cursor===i?null:i;
+ renderGame();
+}
+function onRack(k){
+ if(G.busy||G.over||usedRack().has(k))return;
+ if(cursor!==null){place(cursor,k);cursor=null}else sel=sel===k?null:k;
+ renderGame();
+}
+function recall(){pend=new Map();sel=null;cursor=null;renderGame()}
+function shuffleRack(){if(G.busy)return;recall();const r=G.rack;for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}renderGame()}
+function hint(){
+ if(G.busy||G.over)return;
+ if(G.hints<=0)return toast(G.diff==="hard"&&G.mode!=="daily"?"No hints on Hard":"No hints left");
+ const mv=genMoves(G.board,G.rack,WORDS,THEMES[G.theme].set);
+ if(!mv.length)return toast("No play found — try Swap");
+ mv.sort((a,b)=>b.score-a.score);const best=mv[0];
+ pend=new Map();const usedK=new Set();
+ for(const p of best.placed){const k=G.rack.findIndex((ch,j)=>ch===p.ch&&!usedK.has(j));usedK.add(k);pend.set(p.r*N+p.c,k)}
+ G.hints--;sel=null;cursor=null;renderGame();
+}
+function askSwap(){
+ if(G.busy||G.over)return;
+ modal(`<h2>Swap your tiles?</h2><p>You’ll get 5 new tiles but lose this turn.</p><div class="row"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="doSwap()">Swap</button></div>`);
+}
+function doSwap(){
+ closeModal();pend=new Map();
+ const old=G.rack;G.bag.unshift(...old);G.rack=[];
+ // reshuffle bag randomly to keep draws varied
+ for(let i=G.bag.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[G.bag[i],G.bag[j]]=[G.bag[j],G.bag[i]]}
+ G.rack=refill([],G.diff);G.msg2="You swapped tiles.";G.last=[];endPlayerTurn();
+}
+function leave(){
+ modal(`<h2>Leave this game?</h2><p>${G.over?"":"Your progress is saved — you can continue from the home screen."}</p><div class="row"><button class="btn sec" onclick="closeModal()">Stay</button><button class="btn" onclick="home()">Home</button></div>`);
+}
+function submit(){
+ if(G.busy||G.over)return;
+ const placed=[...pend].map(([i,k])=>({r:Math.floor(i/N),c:i%N,ch:G.rack[k]}));
+ const res=evalPlay(G.board,placed,G.rack.length,THEMES[G.theme].set);
+ if(!res.ok)return toast(res.err);
+ const usedK=usedRack();
+ for(const p of placed)G.board[p.r*N+p.c]=p.ch;
+ G.last=placed.map(p=>p.r*N+p.c);G.lastBy="me";
+ G.rack=refill(G.rack.filter((_,k)=>!usedK.has(k)),G.diff);
+ G.score+=res.score;G.words.push(...res.words);
+ if(res.main.length>(G.longest||"").length)G.longest=res.main;
+ if(res.score>G.best.s)G.best={w:res.main,s:res.score};
+ if(placed.length>=5)G.bingos++;
+ G.msg="";G.msg2=res.main.toUpperCase()+" +"+res.score+" · "+res.breakdown.map(b=>b.t+" "+(b.t==="Words"?"":"+")+b.v).join(" · ");
+ pend=new Map();sel=null;cursor=null;hintCells=[];
+ toast("+"+res.score+(placed.length>=5?" · ALL 5 TILES!":""));
+ endPlayerTurn();
+}
+function endPlayerTurn(){
+ G.turn++;
+ if(G.mode==="ai"){G.aiPending=true;save();aiTurn();return}
+ if(G.turn>=G.maxTurns)return finish();
+ save();renderGame();
+}
+/* ---------- AI ---------- */
+function aiTurn(){
+ G.busy=true;renderGame();
+ setTimeout(()=>{
+  const tset=THEMES[G.theme].set,diff=G.diff;
+  const mv=genMoves(G.board,G.aiRack,diff==="easy"?EASYW:WORDS,tset);
+  mv.sort((a,b)=>b.score-a.score);
+  let msg;
+  if(!mv.length){
+   G.bag.unshift(...G.aiRack);G.aiRack=refill([],"medium");G.last=[];msg="🤖 AI swapped its tiles.";
+  }else{
+   let pick;
+   if(diff==="hard")pick=mv[0];
+   else if(diff==="medium")pick=mv[Math.floor(mv.length*(0.12+0.38*Math.random()))];
+   else pick=mv[Math.floor(mv.length*(0.35+0.6*Math.random()))];
+   const rc=G.aiRack.slice();
+   for(const p of pick.placed){G.board[p.r*N+p.c]=p.ch;rc.splice(rc.indexOf(p.ch),1)}
+   G.aiRack=refill(rc,"medium");G.ai+=pick.score;G.last=pick.placed.map(p=>p.r*N+p.c);G.lastBy="ai";
+   msg="🤖 AI played "+pick.res.main.toUpperCase()+" for "+pick.score;
+  }
+  G.msg=msg;G.msg2="";G.busy=false;G.aiPending=false;
+  if(G.turn>=G.maxTurns)return finish();
+  save();renderGame();
+ },700);
+}
+/* ---------- finish ---------- */
+function finish(){
+ G.over=true;G.busy=false;store.del("ct_save");
+ const s=stats();s.games++;s.words+=G.words.length;s.bingos+=G.bingos;
+ if((G.longest||"").length>(s.longest||"").length)s.longest=G.longest;
+ let head,extra="",btns="";
+ if(G.mode==="ai"){
+  const w=G.score>G.ai?"win":G.score<G.ai?"lose":"draw";
+  if(w==="win")s.vsW++;else if(w==="lose")s.vsL++;else s.vsD++;
+  head=w==="win"?"🎉 You win!":w==="lose"?"🤖 AI wins":"🤝 It’s a draw";
+  extra=`<div class="kv"><div><b>${G.score}</b><span>You</span></div><div><b>${G.ai}</b><span>AI (${G.diff})</span></div></div>`;
+ }else{
+  const stars=starsFor(G.score,G.diff);
+  const hi=G.score>s.high;if(hi)s.high=G.score;
+  const key=G.mode==="daily"?"daily":G.theme;if(G.score>(s.bestBy[key]||0))s.bestBy[key]=G.score;
+  if(G.mode==="daily"){
+   const t=ymd(),y=ymd(new Date(Date.now()-864e5));
+   if(s.daily[t]===undefined){s.daily[t]=G.score;s.streak=s.last===y?s.streak+1:1;s.last=t;if(s.streak>s.bestStreak)s.bestStreak=s.streak}
+  }
+  head=["Keep practicing!","Nice work!","Great game!","Perfect! ★★★"][stars];
+  extra=`<div class="big">${G.score}</div><div class="stars3">${"★".repeat(stars)+"☆".repeat(3-stars)}</div><div class="kv"><div><b>${(G.best.w||"–").toUpperCase()}</b><span>Best word (${G.best.s} pts)</span></div><div><b>${G.bingos}</b><span>All-5 plays</span></div>${G.mode==="daily"?`<div><b>🔥 ${curStreakAfter(s)}</b><span>Day streak</span></div>`:`<div><b>${s.high}</b><span>High score${hi?" · NEW!":""}</span></div>`}<div><b>${G.words.length}</b><span>Words built</span></div></div>`;
+  if(G.mode==="daily")btns=`<button class="btn sec" onclick="copyShare()">Copy result</button>`;
+ }
+ store.set("ct_stats",s);
+ const share=G.mode==="daily"?`<pre class="share" id="shr">${shareText()}</pre>`:"";
+ renderGame();
+ modal(`<h2 style="text-align:center">${head}</h2>${extra}${share}<div class="row">${btns}${G.mode!=="daily"?`<button class="btn sec" onclick="again()">Play again</button>`:""}<button class="btn" onclick="home()">Home</button></div>`,false);
+}
+function curStreakAfter(s){return s.streak}
+function again(){closeModal();newGame(G.mode,G.theme,G.diff)}
+/* ---------- boot ---------- */
+home();
+</script>
+</body>
+</html>
