@@ -179,11 +179,11 @@ function template(){
  }
  return null;
 }
-function solveGrid(L,themeWords,budget){
+function solveGrid(L,themeWords,budget,tset){
  const slots=slotsOf(L),grid=Array(NC).fill("");
  const through=Array.from({length:NC},()=>[]);
  slots.forEach((s,si)=>s.cells.forEach((c,k)=>through[c].push([si,k])));
- slots.forEach(s=>{s.cand=shuffle(BYLEN[s.cells.length].slice());s.word=null});
+ slots.forEach(s=>{const all=BYLEN[s.cells.length],th=all.filter(w=>tset.has(w)),rest=all.filter(w=>!tset.has(w));s.cand=shuffle(th).concat(shuffle(rest));s.word=null});
  let calls=0;
  function apply(si,w){
   const s=slots[si],newCells=[];
@@ -216,12 +216,12 @@ function solveGrid(L,themeWords,budget){
  return rec()?{grid,slots}:null;
 }
 function genPuzzle(theme){
- const tws=shuffle(ENT.filter(e=>e.t===theme).map(e=>e.a));
+ const tws=shuffle(ENT.filter(e=>e.t===theme).map(e=>e.a)),tset=new Set(tws);
  for(let att=0;att<240;att++){
-  const tw=tws.slice(0,att<30?6:att<60?4:att<100?2:0);
+  const tw=tws.slice(0,att<8?3:0);
   const L=template();if(!L)continue;
   for(let k=0;k<4;k++){
-   const res=solveGrid(L,tw,3500);
+   const res=solveGrid(L,tw,2000,tset);
    if(res){
     const ch=Array(NC).fill(""),clue=Array(NC).fill(null),words=[];
     res.grid.forEach((x,i)=>{if(L[i])ch[i]=x});
@@ -250,6 +250,10 @@ function sanitize(rack){
  return out;
 }
 function newGame(mode,theme,diff,seedStr){
+ closeModal();$("#app").innerHTML='<div class="home" style="justify-content:center;text-align:center"><div class="big">🧩</div><h2>Building your puzzle…</h2><p style="color:var(--mut)">Filling the grid and writing clues</p></div>';
+ setTimeout(()=>newGame2(mode,theme,diff,seedStr),40);
+}
+function newGame2(mode,theme,diff,seedStr){
  const d=mode==="daily"?"medium":diff;
  G={mode,theme,diff:d,rs:hash(seedStr||(Math.random()+"|"+Date.now()))};
  const p=genPuzzle(theme);

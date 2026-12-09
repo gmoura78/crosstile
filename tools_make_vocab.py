@@ -18,6 +18,7 @@ senses={}  # (lemma,pos)->offsets
 DICT=set(open('data/dict_words.txt').read().split())
 BADSUB=('fuck','shit','tit','nipple','sexual','intercourse','whore','slut','penis','vagin','rape','porn','genital','nazi','cunt','dick','piss','bitch','erotic','sex','kill','murder','suicide','drug','cocaine','heroin','semen','urin','excrement','feces','fart','nigg','fag','retard')
 GENERIC=set('action thing kind type item part make give take move state act thing stuff matter'.split())
+WEAK=set('men ani goa sic alt gen wen oft neo cad fab anti hobby faculty ban trial display wally cole seth henry arse nut hacker default analogy loot swat hitch compile engage taken easing proudly unnamed needed shy coarse trunk venue ebony sneak bald boner pop earn donor tram sin edgy'.split())
 BLOCK=set('ass damn rape slut whore fuck shit cunt dick cock piss tits nazi bitch fag dyke retard sexy porn nude anal anus penis vagina semen'.split())
 for p in POS:
     for line in open(WN+'index.'+p,encoding='utf8'):
@@ -49,11 +50,31 @@ def trunc(s,n):
     if len(s)<=n:return s
     s=s[:n].rsplit(' ',1)[0]
     return s.rstrip(',:;-')+'…'
+NAT=r'^(United States|American|British|English|French|German|Italian|Spanish|Russian|Scottish|Irish|Welsh|Dutch|Greek|Roman|Chinese|Japanese|Canadian|Australian|Austrian|Swiss|Swedish|Danish|Norwegian|Polish|Indian|Egyptian|Hebrew|Jewish|Mexican|Brazilian|Argentine|Persian|Turkish|Arab|Israeli|Hungarian|Czech|Belgian|Portuguese|Finnish|Flemish|Algerian)\b'
+CLAUSE=re.compile(r',| that | which | who | whose | especially | used | often | usually | typically | in which ')
+def tidy(g):
+    g=g.strip()
+    g=re.sub(r'^(To|A|An|The) ','',g)
+    return g[:1].upper()+g[1:]
+def clue_from_gloss(g0):
+    if re.match(NAT,g0):return None
+    g=tidy(g0)
+    if len(g)<=36:return g
+    m=CLAUSE.search(g,10)
+    if m and 10<=m.start()<=36:
+        c=g[:m.start()].strip().rstrip(',;:')
+        ws=c.split()
+        while ws and ws[-1].lower() in STOP:ws.pop()
+        c=' '.join(ws)
+        if len(c)>=8 and not ws[-1].lower().endswith(('ed','ing','ly')):return c
+    return None
 out={};
 for lem,(tag,p,off) in best.items():
     if not(3<=len(lem)<=7):continue
     z=zf(lem,'en')
-    if z<3.4 or lem not in DICT or lem in BLOCK:continue
+    if z<(4.2 if len(lem)==3 else 3.2) or lem in WEAK or lem not in DICT or lem in BLOCK:continue
+    if lem.endswith('s') and not lem.endswith(('ss','us','is')) and (lem[:-1] in best or lem[:-2] in best):continue
+    inflected=(lem.endswith('ed') and (lem[:-2] in best or lem[:-1] in best)) or (lem.endswith('ing') and (lem[:-3] in best or lem[:-3]+'e' in best))
     ws,gloss,hyp=syn[(p,off)]
     cands=[w for w in ws if w!=lem and w.isalpha() and w.islower() and 3<=len(w)<=10 and not bad(lem,w) and zf(w,'en')>=3.3 and w not in GENERIC and off in senses.get((w,p),[])[:2] and w not in BLOCK]
     g=clean_gloss(gloss)
@@ -63,13 +84,12 @@ for lem,(tag,p,off) in best.items():
         long=(w.capitalize()+('' if gbad else ' — '+trunc(g[0].upper()+g[1:],70)))
         out[lem]=(short,long if long!=short else '',p,w)
     elif g and not gbad and len(g)>=4:
-        sg=g[0].upper()+g[1:]
-        sg=sg if len(sg)<=40 else shortgloss(sg,32)
-        if len(sg)>=7:out[lem]=(sg,trunc(g[0].upper()+g[1:],80),p,None)
+        cg=None if inflected else clue_from_gloss(g)
+        if cg:out[lem]=(cg,trunc(g[0].upper()+g[1:],90),p,None)
 # plurals of nouns with synonym clue
 extra={}
 for lem,(short,long,p,w) in out.items():
-    if p=='noun' and w and zf(lem+'s','en')>=3.2 and not lem.endswith('s') and len(lem)<=6 and (lem+'s') not in out:
+    if p=='noun' and w and zf(lem+'s','en')>=3.4 and zf(w,'en')>=4.0 and not w.endswith('s') and not lem.endswith('s') and len(lem)<=6 and (lem+'s') not in out:
         pl=w+('es' if w.endswith(('s','x','z','ch','sh')) else 's') if not w.endswith('y') else w[:-1]+'ies'
         pa=lem+('es' if lem.endswith(('x','z','ch','sh')) else 's') if not lem.endswith('y') else lem[:-1]+'ies'
         if 3<=len(pa)<=7:extra[pa]=(pl.capitalize(),'','plural',None)
