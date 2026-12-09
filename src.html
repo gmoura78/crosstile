@@ -72,6 +72,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ar{position:absolute;width:0;height:0}
 .ar.a{right:calc(var(--cs)*-.14);top:50%;transform:translateY(-50%);border-left:calc(var(--cs)*.14) solid #7a4b00;border-top:calc(var(--cs)*.09) solid transparent;border-bottom:calc(var(--cs)*.09) solid transparent}
 .ar.d{bottom:calc(var(--cs)*-.14);left:50%;transform:translateX(-50%);border-top:calc(var(--cs)*.14) solid #7a4b00;border-left:calc(var(--cs)*.09) solid transparent;border-right:calc(var(--cs)*.09) solid transparent}
+#board,#rack,.rt,.cell{touch-action:none}
+.rt.dragging{opacity:.25}
+.cell.drop{outline:3px solid var(--good);outline-offset:-3px;z-index:4}
+.rt.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);box-shadow:0 10px 18px #0008;opacity:.95}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .status{min-height:44px;margin:6px 0 4px;text-align:center;font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
 .status .s1{font-weight:800}.status .s2{color:var(--mut);font-size:12.5px}
@@ -259,7 +263,7 @@ function newGame(mode,theme,diff,seedStr){
  G.words.forEach(w=>{w.done=w.cells.every(i=>G.fill[i])});
  G.empty0=G.ch.filter((c,i)=>c&&!G.fill[i]).length;
  G.rack=sanitize([]);G.aiRack=mode==="ai"?sanitize([]):[];
- Object.assign(G,{turn:0,score:0,ai:0,mistakes:0,hints:mode==="daily"?1:{easy:3,medium:1,hard:0}[d],date:ymd(),over:false,busy:false,bingos:0,best:{w:"",s:0},wordsDone:0,last:[],lastBy:"",msg:"Tap a clue or square, then tap your letters.",msg2:""});
+ Object.assign(G,{turn:0,score:0,ai:0,mistakes:0,hints:mode==="daily"?1:{easy:3,medium:1,hard:0}[d],date:ymd(),over:false,busy:false,bingos:0,best:{w:"",s:0},wordsDone:0,last:[],lastBy:"",msg:"Drag tiles onto the grid, or tap a clue and tap tiles.",msg2:""});
  pend=new Map();sel=null;cursor=null;actW=-1;
  save();renderGame();
 }
@@ -309,7 +313,7 @@ function startMode(mode,theme){closeModal();newGame(mode,theme,getDiff())}
 function startDaily(){const di=dailyInfo();newGame("daily",di.theme,"medium","ct2-daily-"+di.date)}
 function resume(){G=store.get("ct2_save",null);if(!G||!G.ch)return home();pend=new Map();sel=null;cursor=null;actW=-1;G.busy=false;renderGame();if(G.mode==="ai"&&G.aiPending)aiTurn()}
 function showHelp(){
- modal(`<h2>How to play</h2><p>Each <b>clue square</b> has an arrow showing where its answer goes: <b>→</b> across or <b>↓</b> down. You hold <b>5 letter tiles</b>, and every tile belongs somewhere on the grid. Tap a square (or a clue), tap a tile, and press <b>Play</b>. Right letters lock in; wrong ones bounce back and cost points.</p>
+ modal(`<h2>How to play</h2><p>Each <b>clue square</b> has an arrow showing where its answer goes: <b>→</b> across or <b>↓</b> down. You hold <b>5 letter tiles</b>, and every tile belongs somewhere on the grid. <b>Drag</b> a tile onto a square (or tap a square, then a tile), and press <b>Play</b>. Drag a placed tile to move it, or back to the rack. Right letters lock in; wrong ones bounce back and cost points.</p>
  <table class="rules"><tr><td>Each correct letter</td><td>+2</td></tr><tr><td>Finish a word</td><td>+3 per letter</td></tr><tr><td>5-letter word</td><td>+5</td></tr><tr><td>6-letter word</td><td>+10</td></tr><tr><td>7-letter word</td><td>+15</td></tr><tr><td>Theme word ★</td><td>+5</td></tr><tr><td>Finish 2+ words at once</td><td>+10</td></tr><tr><td>Place all 5 tiles correctly</td><td>+15</td></tr><tr><td>Wrong letter</td><td>−2</td></tr></table>
  <p><b>Swap</b> gets 5 new tiles but uses your turn. In <b>solo</b>, fewer turns means more stars. Vs <b>AI</b> you race for the cells, and the higher score wins. The <b>Daily</b> builds a streak of days completed.</p>
  <div class="row"><button class="btn" onclick="closeModal()">Got it</button></div>`);
@@ -380,8 +384,6 @@ function renderGame(){
  <div class="rack" id="rack">${rack}</div>
  <div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${pend.size&&!g.busy&&!g.over?"":"disabled"}>Play</button></div>`;
  fit();
- $("#board").onclick=e=>{const c=e.target.closest("[data-i]");if(c)onCell(+c.dataset.i)};
- $("#rack").onclick=e=>{const c=e.target.closest(".rt");if(c)onRack(+c.dataset.k)};
  g.badCells=null;
 }
 function fit(){const w=$(".boardwrap"),b=$("#board");if(!w||!b)return;const cs=Math.floor(Math.min((w.clientWidth-6)/C,(w.clientHeight-6)/R)*10)/10;b.style.setProperty("--cs",Math.max(cs,20)+"px")}
@@ -470,6 +472,51 @@ function endPlayerTurn(){
  if(G.mode==="ai"){G.aiPending=true;G.aiRack=sanitize(G.aiRack);save();aiTurn();return}
  save();renderGame();
 }
+/* ---------- drag & drop (tap still works) ---------- */
+let drag=null;
+function ptrDown(e){
+ if(!G||G.busy||G.over||e.button>0)return;
+ const rt=e.target.closest&&e.target.closest("#rack .rt"),cell=e.target.closest&&e.target.closest("#board [data-i]");
+ if(rt){const k=+rt.dataset.k;if(usedRack().has(k))return;drag={t:"rack",k,el:rt,x:e.clientX,y:e.clientY,on:false}}
+ else if(cell){const i=+cell.dataset.i;drag=pend.has(i)?{t:"pend",i,k:pend.get(i),el:cell,x:e.clientX,y:e.clientY,on:false}:{t:"cell",i,x:e.clientX,y:e.clientY,on:false}}
+}
+function ptrMove(e){
+ if(!drag)return;
+ if(!drag.on){
+  if(drag.t==="cell"||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  drag.on=true;sel=null;
+  const g=document.createElement("div");g.className="rt ghost";g.innerHTML="<b>"+G.rack[drag.k].toUpperCase()+"</b>";
+  const w=(document.querySelector("#rack .rt")||drag.el).getBoundingClientRect().width;g.style.width=w+"px";document.body.appendChild(g);drag.ghost=g;
+  if(drag.t==="rack")drag.el.classList.add("dragging");
+ }
+ e.preventDefault&&e.cancelable&&e.preventDefault();
+ drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=(e.clientY-(e.pointerType==="touch"?30:0))+"px";
+ document.querySelectorAll(".cell.drop").forEach(c=>c.classList.remove("drop"));
+ const t=document.elementFromPoint(e.clientX,e.clientY-(e.pointerType==="touch"?30:0)),c=t&&t.closest&&t.closest("#board [data-i]");
+ if(c){const i=+c.dataset.i;if(G.ch[i]&&!G.fill[i])c.classList.add("drop")}
+}
+function ptrUp(e){
+ if(!drag)return;const d=drag;drag=null;
+ if(d.ghost)d.ghost.remove();document.querySelectorAll(".cell.drop").forEach(c=>c.classList.remove("drop"));
+ if(!d.on){if(d.t==="rack")onRack(d.k);else onCell(d.i);return}
+ const t=document.elementFromPoint(e.clientX,e.clientY-(e.pointerType==="touch"?30:0));
+ const c=t&&t.closest&&t.closest("#board [data-i]"),inRack=t&&t.closest&&t.closest("#rack");
+ if(c){
+  const i=+c.dataset.i;
+  if(G.ch[i]&&!G.fill[i]&&!(d.t==="pend"&&d.i===i)){
+   if(d.t==="pend")pend.delete(d.i);
+   if(pend.has(i)){if(d.t==="pend")pend.set(d.i,pend.get(i));else pend.delete(i)}
+   pend.set(i,d.k);
+   actW=G.cw[i].includes(actW)?actW:G.cw[i][0];cursor=null;sel=null;
+  }
+ }else if(inRack&&d.t==="pend")pend.delete(d.i);
+ renderGame();
+}
+function ptrCancel(){if(!drag)return;if(drag.ghost)drag.ghost.remove();document.querySelectorAll(".cell.drop,.rt.dragging").forEach(c=>c.classList.remove("drop","dragging"));drag=null}
+document.addEventListener("pointerdown",ptrDown);
+document.addEventListener("pointermove",ptrMove,{passive:false});
+document.addEventListener("pointerup",ptrUp);
+document.addEventListener("pointercancel",ptrCancel);
 /* ---------- AI ---------- */
 function aiTurn(){
  G.busy=true;renderGame();
