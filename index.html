@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sc label{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .sc b{font-size:24px;font-variant-numeric:tabular-nums}
 .boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.board{--cs:42px;width:calc(var(--cs)*8);height:calc(var(--cs)*10);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1px;background:#3a2f1a;border:2px solid #3a2f1a;border-radius:6px}
+.board{position:relative;--cs:42px;width:calc(var(--cs)*8);height:calc(var(--cs)*10);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:1px;background:#3a2f1a;border:2px solid #3a2f1a;border-radius:6px}
 .cell{min-width:0;min-height:0;position:relative;background:#fffaf0;display:grid;place-items:center;color:#2a2110;font-weight:900;font-size:calc(var(--cs)*.62)}
 .cell.blk{background:#1b1e48}
 .cell.hl{background:#fff0b8}
@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cl{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.05;position:relative;padding:1px 3px;min-height:0;letter-spacing:-.01em;overflow:visible}.cl span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:normal}.cc.two .cl span{-webkit-line-clamp:2}
 .cc.two .cl+.cl{border-top:1px solid #b79d5f}
 .cl.done{opacity:.4}
+.cc.zc{outline:3px solid var(--acc);outline-offset:-3px;z-index:11}
 .ar{position:absolute;width:0;height:0}
 .ar.a{right:calc(var(--cs)*-.14);top:50%;transform:translateY(-50%);border-left:calc(var(--cs)*.14) solid #7a4b00;border-top:calc(var(--cs)*.09) solid transparent;border-bottom:calc(var(--cs)*.09) solid transparent}
 .ar.d{bottom:calc(var(--cs)*-.14);left:50%;transform:translateX(-50%);border-top:calc(var(--cs)*.14) solid #7a4b00;border-left:calc(var(--cs)*.09) solid transparent;border-right:calc(var(--cs)*.09) solid transparent}
@@ -76,9 +77,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rt.dragging{opacity:.25}
 .cell.drop{outline:3px solid var(--good);outline-offset:-3px;z-index:4}
 .rt.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);box-shadow:0 10px 18px #0008;opacity:.95}
+.zoom{position:absolute;left:calc(var(--cs)*.25);right:calc(var(--cs)*.25);z-index:12;background:#fff7da;color:#2a1d05;border:3px solid var(--acc);border-radius:16px;padding:10px 14px;box-shadow:0 12px 28px #000a;animation:pop .22s ease-out}
+.zoom .zt{font-size:calc(var(--cs)*.44);font-weight:800;line-height:1.2}
+.zoom .zp{margin-top:6px;font:800 calc(var(--cs)*.4)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#7a4b00}
+.zoom .zp span{font:600 calc(var(--cs)*.28)/1 -apple-system,sans-serif;letter-spacing:0;color:#8a7a50}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .status{min-height:44px;margin:6px 0 4px;text-align:center;font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
-.status .s1{font-weight:800}.status .s2{color:var(--mut);font-size:12.5px}
+.status .s1{font-weight:800;font-size:16px}.status .s2{color:var(--mut);font-size:12.5px}
 .s1.good{color:var(--good)}.s1.bad{color:var(--bad)}.s1.soft{color:var(--ink)}
 .rack{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
 .rt{position:relative;width:clamp(48px,15.5vw,68px);aspect-ratio:1;border-radius:12px;background:linear-gradient(160deg,var(--tile1),var(--tile2));color:#3a2a12;box-shadow:0 4px 0 #a8863f;display:grid;place-items:center;transition:transform .1s}
@@ -141,7 +146,7 @@ const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
 const $=s=>document.querySelector(s);
 function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return(h^h>>>16)>>>0}
-let G=null,pend=new Map(),sel=null,cursor=null,actW=-1;
+let G=null,pend=new Map(),sel=null,cursor=null,actW=-1,zoomW=-1;
 function rnd(){G.rs=(G.rs+0x6D2B79F5)|0;let t=G.rs;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* ---------- puzzle generator (dense arrow grid) ---------- */
@@ -266,7 +271,7 @@ function newGame2(mode,theme,diff,seedStr){
  for(const w of G.words)if(w.cells.every(i=>G.fill[i])){const i=w.cells[Math.floor(rnd()*w.cells.length)];G.fill[i]="";G.by[i]=""}
  G.words.forEach(w=>{w.done=w.cells.every(i=>G.fill[i])});
  G.empty0=G.ch.filter((c,i)=>c&&!G.fill[i]).length;
- G.rack=sanitize([]);G.aiRack=mode==="ai"?sanitize([]):[];
+ G.rack=sanitize([]);G.aiRack=sanitize([]);
  Object.assign(G,{turn:0,score:0,ai:0,mistakes:0,hints:mode==="daily"?1:{easy:3,medium:1,hard:0}[d],date:ymd(),over:false,busy:false,bingos:0,best:{w:"",s:0},wordsDone:0,last:[],lastBy:"",msg:"Drag tiles onto the grid, or tap a clue and tap tiles.",msg2:""});
  pend=new Map();sel=null;cursor=null;actW=-1;
  save();renderGame();
@@ -299,27 +304,27 @@ function home(){
  <div class="logo"><h1><span>C</span><span>R</span><span>O</span><span>S</span><span>S</span>TILE</h1><p>Arrow crosswords. Five letters. Beat the AI.</p></div>
  <div class="card daily"><div class="ic">${T.icon}</div><div class="tx"><h2>Daily Challenge #${di.no}</h2><div class="sub">Today’s theme: ${T.name} · same puzzle for everyone</div><div class="streak">🔥 ${sc}-day streak · best ${st.bestStreak}</div></div></div>
  <button class="btn" onclick="${done!==undefined?"showDailyDone()":"startDaily()"}" style="font-size:18px;padding:14px">${done!==undefined?"✓ Done today · "+done+" pts (view)":"Play today’s puzzle"}</button>
- ${sv&&sv.ch?`<button class="btn sec" onclick="resume()">▶ Continue ${sv.mode==="ai"?"AI match":sv.mode==="daily"?"daily":"puzzle"}</button>`:""}
+ ${sv&&sv.ch?`<button class="btn sec" onclick="resume()">▶ Continue ${sv.mode==="daily"?"daily":"match"}</button>`:""}
  <div class="seg">${["easy","medium","hard"].map(d=>`<button class="${d===diff?"on":""}" onclick="setDiff('${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
  <div class="dnote">${DIFFNOTE[diff]}</div>
  <div class="grid2">
-  <button class="modebtn" onclick="pickTheme('theme')"><span class="e">🧩</span><b>Themed Puzzle</b><span>Pick a topic, earn 3 stars</span></button>
-  <button class="modebtn" onclick="pickTheme('ai')"><span class="e">🤖</span><b>Play vs AI</b><span>Race to fill the grid</span></button>
+  <button class="modebtn" onclick="pickTheme('theme')"><span class="e">🧩</span><b>Themed Match</b><span>Pick a topic, face the AI</span></button>
+  <button class="modebtn" onclick="startMode('ai',TKEYS[Math.floor(Math.random()*TKEYS.length)])"><span class="e">🎲</span><b>Quick Match</b><span>Random theme vs AI</span></button>
   <button class="modebtn" onclick="showStats()"><span class="e">🏆</span><b>Stats</b><span>High score, streaks, records</span></button>
   <button class="modebtn" onclick="showHelp()"><span class="e">❓</span><b>How to play</b><span>Rules & bonuses</span></button>
  </div></div>`;
 }
 function pickTheme(mode){
- modal(`<h2>${mode==="ai"?"Play vs AI":"Themed puzzle"}</h2><p>Choose a theme. Theme answers (★) earn bonus points.</p>
+ modal(`<h2>Themed match</h2><p>Choose a theme. You and the AI take turns, and theme answers (★) earn bonus points.</p>
  <div class="themes">${TKEYS.map(k=>`<button onclick="startMode('${mode}','${k}')"><span style="font-size:24px">${THEMES[k].icon}</span>${THEMES[k].name}</button>`).join("")}<button onclick="startMode('${mode}','${TKEYS[Math.floor(Math.random()*TKEYS.length)]}')" style="grid-column:1/3;justify-content:center">🎲 Surprise me</button></div>`);
 }
 function startMode(mode,theme){closeModal();newGame(mode,theme,getDiff())}
 function startDaily(){const di=dailyInfo();newGame("daily",di.theme,"medium","ct2-daily-"+di.date)}
-function resume(){G=store.get("ct2_save",null);if(!G||!G.ch)return home();pend=new Map();sel=null;cursor=null;actW=-1;G.busy=false;renderGame();if(G.mode==="ai"&&G.aiPending)aiTurn()}
+function resume(){G=store.get("ct2_save",null);if(!G||!G.ch)return home();pend=new Map();sel=null;cursor=null;actW=-1;G.busy=false;renderGame();if(G.aiPending)aiTurn()}
 function showHelp(){
  modal(`<h2>How to play</h2><p>Each <b>clue square</b> has an arrow showing where its answer goes: <b>→</b> across or <b>↓</b> down. You hold <b>5 letter tiles</b>, and every tile belongs somewhere on the grid. <b>Drag</b> a tile onto a square (or tap a square, then a tile), and press <b>Play</b>. Drag a placed tile to move it, or back to the rack. Right letters lock in; wrong ones bounce back and cost points.</p>
  <table class="rules"><tr><td>Each correct letter</td><td>+2</td></tr><tr><td>Finish a word</td><td>+3 per letter</td></tr><tr><td>5-letter word</td><td>+5</td></tr><tr><td>6-letter word</td><td>+10</td></tr><tr><td>7-letter word</td><td>+15</td></tr><tr><td>Theme word ★</td><td>+5</td></tr><tr><td>Finish 2+ words at once</td><td>+10</td></tr><tr><td>Place all 5 tiles correctly</td><td>+15</td></tr><tr><td>Wrong letter</td><td>−2</td></tr></table>
- <p><b>Swap</b> gets 5 new tiles but uses your turn. In <b>solo</b>, fewer turns means more stars. Vs <b>AI</b> you race for the cells, and the higher score wins. The <b>Daily</b> builds a streak of days completed.</p>
+ <p><b>Swap</b> gets 5 new tiles but uses your turn. You and the <b>AI</b> take turns on the same grid and race for the cells. When the last square is filled, the higher score wins. The <b>Daily</b> builds a streak of days completed.</p>
  <div class="row"><button class="btn" onclick="closeModal()">Got it</button></div>`);
 }
 function showStats(){
@@ -331,11 +336,12 @@ function showStats(){
  <div><b>${(s.longest||"–").toUpperCase()}</b><span>Longest word done</span></div><div><b>${s.bingos}</b><span>All-5-tile turns</span></div></div>
  <div class="row"><button class="btn" onclick="closeModal()">Close</button></div>`);
 }
-function starsFor(){const par=Math.ceil(G.empty0/5)+1;return G.turn<=par+1?3:G.turn<=par+4?2:1}
-function shareText(){const T=THEMES[G.theme],st=stats(),s=starsFor();return`Crosstile Daily ${G.date}\n${T.icon} ${T.name} · ${G.score} pts ${"★".repeat(s)+"☆".repeat(3-s)}\n⏱ ${G.turn} turns · ❌ ${G.mistakes} misses\n🔥 ${curStreak(st)}-day streak`}
+function resultWord(you,ai){return you>ai?"Win":you<ai?"Loss":"Draw"}
+function shareText(){const T=THEMES[G.theme],st=stats();return`Crosstile Daily ${G.date}\n${T.icon} ${T.name} · You ${G.score} – AI ${G.ai} (${resultWord(G.score,G.ai)})\n🔥 ${curStreak(st)}-day streak`}
 function showDailyDone(){
- const di=dailyInfo(),st=stats();
- modal(`<h2>Today’s daily is done</h2><div class="big">${st.daily[di.date]}</div><p style="text-align:center">Come back tomorrow for a new theme. Keep your streak alive!</p><pre class="share" id="shr">Crosstile Daily ${di.date}\n${THEMES[di.theme].icon} ${THEMES[di.theme].name} · ${st.daily[di.date]} pts\n🔥 ${curStreak(st)}-day streak</pre><div class="row"><button class="btn sec" onclick="copyShare()">Copy result</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+ const di=dailyInfo(),st=stats(),me=st.daily[di.date],ai=(st.dailyAi||{})[di.date];
+ const line=ai===undefined?me+" pts":"You "+me+" – AI "+ai+" ("+resultWord(me,ai)+")";
+ modal(`<h2>Today’s daily is done</h2><div class="big">${me}</div><p style="text-align:center">${ai===undefined?"":"AI scored "+ai+" · "+resultWord(me,ai)+". "}Come back tomorrow for a new theme. Keep your streak alive!</p><pre class="share" id="shr">Crosstile Daily ${di.date}\n${THEMES[di.theme].icon} ${THEMES[di.theme].name} · ${line}\n🔥 ${curStreak(st)}-day streak</pre><div class="row"><button class="btn sec" onclick="copyShare()">Copy result</button><button class="btn" onclick="closeModal()">Close</button></div>`);
 }
 function copyShare(){const t=$("#shr").textContent;try{navigator.clipboard.writeText(t).then(()=>toast("Copied!"),()=>toast("Select the text to copy"))}catch(e){toast("Select the text to copy")}}
 /* ---------- game screen ---------- */
@@ -357,7 +363,7 @@ function renderGame(){
  let cells="";
  for(let i=0;i<NC;i++){
   let cls="cell",inner="";
-  if(g.clue[i]){const[a,d]=g.clue[i],two=a>=0&&d>=0;cls="cc"+(two?" two":"");inner=(a>=0?clHtml(a,two):"")+(d>=0?clHtml(d,two):"")}
+  if(g.clue[i]){const[a,d]=g.clue[i],two=a>=0&&d>=0;cls="cc"+(two?" two":"")+(zoomW>=0&&g.words[zoomW].clueCell===i?" zc":"");inner=(a>=0?clHtml(a,two):"")+(d>=0?clHtml(d,two):"")}
   else if(!g.ch[i])cls+=" blk";
   else{
    const f=g.fill[i];
@@ -368,6 +374,13 @@ function renderGame(){
   }
   cells+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
  }
+ let pop="";
+ if(zoomW>=0&&!g.busy&&!g.over){
+  const w=g.words[zoomW],cr=Math.floor(w.clueCell/C);
+  const pat=w.cells.map(i=>g.fill[i]?g.fill[i].toUpperCase():(pend.has(i)?g.rack[pend.get(i)].toUpperCase():"_")).join(" ");
+  const pos=cr<=5?`top:calc(var(--cs)*${cr+1} + 6px)`:`bottom:calc(var(--cs)*${R-cr} + 6px)`;
+  pop=`<div class="zoom" style="${pos}" onclick="zoomW=-1;renderGame()"><div class="zt">${w.dir==="a"?"→":"↓"} ${esc(w.long||w.text)}</div><div class="zp">${pat} <span>· ${w.ans.length} letters</span></div></div>`;
+ }
  const used=usedRack();
  const rack=g.rack.map((ch,k)=>`<div class="rt ${used.has(k)?"used":""} ${sel===k?"sel":""}" data-k="${k}"><b>${ch.toUpperCase()}</b></div>`).join("");
  let s1,cl="soft",s2=g.msg2||"";
@@ -377,13 +390,11 @@ function renderGame(){
  else if(bt){s1=bt;s2=g.msg2||""}
  else s1=g.msg;
  const left=g.ch.filter((c,i)=>c&&!g.fill[i]).length;
- const scorebox=g.mode==="ai"
-  ?`<div class="sc ${g.busy?"":"act"}"><label>You</label><b>${g.score}</b></div><div class="sc ${g.busy?"act":""}"><label>🤖 AI</label><b>${g.ai}</b></div>`
-  :`<div class="sc"><label>Score</label><b>${g.score}</b></div><div class="sc"><label>Turns</label><b>${g.turn}</b></div>`;
- const T=THEMES[g.theme],title=g.mode==="daily"?"Daily Challenge":g.mode==="ai"?"vs AI · "+g.diff:"Puzzle · "+g.diff;
+ const scorebox=`<div class="sc ${g.busy?"":"act"}"><label>You</label><b>${g.score}</b></div><div class="sc ${g.busy?"act":""}"><label>🤖 AI</label><b>${g.ai}</b></div>`;
+ const T=THEMES[g.theme],title=g.mode==="daily"?"Daily vs AI":"vs AI · "+g.diff;
  $("#app").innerHTML=`<div class="gtop"><button class="x" onclick="leave()">✕</button><div class="ttl">${T.icon} ${title}<small>${T.name} · ${left} letters left</small></div><button class="hp" onclick="showHelp()">?</button></div>
  <div class="scores">${scorebox}</div>
- <div class="boardwrap"><div class="board" id="board">${cells}</div></div>
+ <div class="boardwrap"><div class="board" id="board">${cells}${pop}</div></div>
  <div class="status"><div class="s1 ${cl}">${esc(s1||"")}</div><div class="s2">${esc(s2||"")}</div></div>
  <div class="rack" id="rack">${rack}</div>
  <div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${pend.size&&!g.busy&&!g.over?"":"disabled"}>Play</button></div>`;
@@ -400,9 +411,10 @@ function nextEmpty(wi,after){
 function place(i,k){if(G.busy||G.over||G.fill[i]||pend.has(i)||usedRack().has(k))return;pend.set(i,k)}
 function onCell(i){
  if(G.busy||G.over)return;
+ if(!G.clue[i])zoomW=-1;
  if(G.clue[i]){
   const[a,d]=G.clue[i];const wi=(actW===a&&d>=0)?d:(a>=0?a:d);
-  actW=wi;const f=G.words[wi].cells.find(c=>!G.fill[c]&&!pend.has(c));cursor=f===undefined?null:f;sel=null;renderGame();return;
+  actW=wi;zoomW=wi;const f=G.words[wi].cells.find(c=>!G.fill[c]&&!pend.has(c));cursor=f===undefined?null:f;sel=null;renderGame();return;
  }
  if(!G.ch[i])return;
  if(pend.has(i)){pend.delete(i);cursor=i;renderGame();return}
@@ -418,6 +430,7 @@ function onCell(i){
 }
 function onRack(k){
  if(G.busy||G.over||usedRack().has(k))return;
+ zoomW=-1;
  if(cursor!==null&&!G.fill[cursor]){
   const i=cursor;place(i,k);
   if(actW<0||!G.cw[i].includes(actW))actW=G.cw[i][0];
@@ -425,7 +438,7 @@ function onRack(k){
  }else sel=sel===k?null:k;
  renderGame();
 }
-function recall(){pend=new Map();sel=null;renderGame()}
+function recall(){pend=new Map();sel=null;zoomW=-1;renderGame()}
 function shuffleRack(){if(G.busy)return;recall();const r=G.rack;for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}renderGame()}
 function hint(){
  if(G.busy||G.over)return;
@@ -450,6 +463,7 @@ function leave(){
 }
 function submit(){
  if(G.busy||G.over||!pend.size)return;
+ zoomW=-1;
  const good=[],bad=[];
  for(const[i,k]of pend)(G.rack[k]===G.ch[i]?good:bad).push(i);
  const rs=G.rack.length,rackBefore=G.rack.slice();
@@ -473,8 +487,7 @@ function submit(){
 function endPlayerTurn(){
  G.turn++;
  if(allFilled())return finish();
- if(G.mode==="ai"){G.aiPending=true;G.aiRack=sanitize(G.aiRack);save();aiTurn();return}
- save();renderGame();
+ G.aiPending=true;G.aiRack=sanitize(G.aiRack);save();aiTurn();
 }
 /* ---------- drag & drop (tap still works) ---------- */
 let drag=null;
@@ -514,7 +527,7 @@ function ptrUp(e){
    actW=G.cw[i].includes(actW)?actW:G.cw[i][0];cursor=null;sel=null;
   }
  }else if(inRack&&d.t==="pend")pend.delete(d.i);
- renderGame();
+ zoomW=-1;renderGame();
 }
 function ptrCancel(){if(!drag)return;if(drag.ghost)drag.ghost.remove();document.querySelectorAll(".cell.drop,.rt.dragging").forEach(c=>c.classList.remove("drop","dragging"));drag=null}
 document.addEventListener("pointerdown",ptrDown);
@@ -552,28 +565,22 @@ function finish(){
  G.over=true;G.busy=false;store.del("ct2_save");
  const s=stats();s.games++;s.words+=G.wordsDone;s.bingos+=G.bingos;
  if((G.longest||"").length>(s.longest||"").length)s.longest=G.longest;
- let head,extra="",btns="";
- if(G.mode==="ai"){
-  const w=G.score>G.ai?"win":G.score<G.ai?"lose":"draw";
-  if(w==="win")s.vsW++;else if(w==="lose")s.vsL++;else s.vsD++;
-  head=w==="win"?"🎉 You win!":w==="lose"?"🤖 AI wins":"🤝 It’s a draw";
-  extra=`<div class="kv"><div><b>${G.score}</b><span>You</span></div><div><b>${G.ai}</b><span>AI (${G.diff})</span></div></div>`;
- }else{
-  const par=Math.ceil(G.empty0/5)+1,bonus=Math.max(0,(par+3-G.turn))*5;G.score+=bonus;
-  const stars=starsFor(),hi=G.score>s.high;if(hi)s.high=G.score;
-  const key=G.mode==="daily"?"daily":G.theme;if(G.score>(s.bestBy[key]||0))s.bestBy[key]=G.score;
-  if(G.mode==="daily"){
-   const t=ymd(),y=ymd(new Date(Date.now()-864e5));
-   if(s.daily[t]===undefined){s.daily[t]=G.score;s.streak=s.last===y?s.streak+1:1;s.last=t;if(s.streak>s.bestStreak)s.bestStreak=s.streak}
-  }
-  head=["","Nice work!","Great solve!","Perfect! ★★★"][stars];
-  extra=`<div class="big">${G.score}</div><div class="stars3">${"★".repeat(stars)+"☆".repeat(3-stars)}</div><div class="kv"><div><b>${G.turn}</b><span>Turns (par ${par})</span></div><div><b>${bonus}</b><span>Speed bonus</span></div><div><b>${G.mistakes}</b><span>Wrong letters</span></div>${G.mode==="daily"?`<div><b>🔥 ${s.streak}</b><span>Day streak</span></div>`:`<div><b>${s.high}</b><span>High score${hi?" · NEW!":""}</span></div>`}</div>`;
-  if(G.mode==="daily")btns=`<button class="btn sec" onclick="copyShare()">Copy result</button>`;
+ const w=G.score>G.ai?"win":G.score<G.ai?"lose":"draw";
+ if(w==="win")s.vsW++;else if(w==="lose")s.vsL++;else s.vsD++;
+ const hi=G.score>s.high;if(hi)s.high=G.score;
+ const key=G.mode==="daily"?"daily":G.theme;if(G.score>(s.bestBy[key]||0))s.bestBy[key]=G.score;
+ if(G.mode==="daily"){
+  const t=ymd(),y=ymd(new Date(Date.now()-864e5));
+  s.dailyAi=s.dailyAi||{};
+  if(s.daily[t]===undefined){s.daily[t]=G.score;s.dailyAi[t]=G.ai;s.streak=s.last===y?s.streak+1:1;s.last=t;if(s.streak>s.bestStreak)s.bestStreak=s.streak}
  }
+ const head=w==="win"?"🎉 You win!":w==="lose"?"🤖 AI wins":"🤝 It’s a draw";
+ const extra=`<div class="kv"><div style="${w==="win"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.score}</b><span>You${hi?" · new high score!":""}</span></div><div style="${w==="lose"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.ai}</b><span>AI (${G.diff})</span></div><div><b>${G.wordsDone}</b><span>Words you finished</span></div><div><b>${G.mistakes}</b><span>Wrong letters</span></div>${G.mode==="daily"?`<div style="grid-column:1/3"><b>🔥 ${s.streak}</b><span>Day streak</span></div>`:""}</div>`;
  store.set("ct_stats",s);
  const share=G.mode==="daily"?`<pre class="share" id="shr">${shareText()}</pre>`:"";
+ const btns=G.mode==="daily"?`<button class="btn sec" onclick="copyShare()">Copy result</button>`:`<button class="btn sec" onclick="again()">Play again</button>`;
  renderGame();
- modal(`<h2 style="text-align:center">${head}</h2>${extra}${share}<div class="row">${btns}${G.mode!=="daily"?`<button class="btn sec" onclick="again()">Play again</button>`:""}<button class="btn" onclick="home()">Home</button></div>`,false);
+ modal(`<h2 style="text-align:center">${head}</h2>${extra}${share}<div class="row">${btns}<button class="btn" onclick="home()">Home</button></div>`,false);
 }
 function again(){closeModal();newGame(G.mode,G.theme,G.diff)}
 try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
