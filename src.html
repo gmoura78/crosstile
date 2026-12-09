@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crosstile">
 <meta name="theme-color" content="#12142b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <style>
 :root{--bg:#12142b;--panel:#1d2044;--panel2:#262a55;--ink:#f4eddc;--mut:#9ea3c9;--acc:#ffc247;--good:#4cd08a;--bad:#ff6b6b;--tile1:#fbe9bf;--tile2:#e9c987;--tw:#e0554a;--dw:#ef9aa0;--tl:#2e7fd4;--dl:#8cc4f2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -456,6 +459,7 @@ function finish(){
 function curStreakAfter(s){return s.streak}
 function again(){closeModal();newGame(G.mode,G.theme,G.diff)}
 /* ---------- boot ---------- */
+try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 home();
 </script>
 </body>
