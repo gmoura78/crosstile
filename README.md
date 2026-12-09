@@ -1,4 +1,4 @@
 # Crosstile
-Scrabble-style word-tile game: daily challenge, themed puzzles, vs AI. Single-page installable web app.
+Arrow-crossword tile game: clue squares with arrows, a 5-letter rack, daily challenge, themed puzzles, vs AI. Single-page installable web app.
 
-Build: `python3 build.py` (src.html + data/*.txt -> index.html). Regenerate word lists with `tools_make_wordlist.py` (needs `wordfreq`, `english-words`).
+Build: `python3 build.py` (copies src.html to index.html).
