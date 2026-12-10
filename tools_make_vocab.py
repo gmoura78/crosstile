@@ -210,7 +210,11 @@ for lem,pp in index.items():
     c=weakclue(lem)
     if c:rows['*'+lem]=[c];nw+=1
 print('weak',nw)
-lines=[a+'|'+'~'.join(v) for a,v in sorted(rows.items())]
+def tier(k):
+    w=k.lstrip('*').split('@')[0]
+    if k.startswith('*'):return 2
+    z=zf(w,'en');return 0 if z>=4.5 else 1 if z>=3.8 else 2
+lines=[('*' if a.startswith('*') else '')+str(tier(a))+(a.lstrip('*'))+'|'+'~'.join(v) for a,v in sorted(rows.items())]
 open('data/vocab.txt','w',encoding='utf8').write(';'.join(lines))
 cnt=collections.Counter(k.split('@')[1] if '@' in k else 'default' for k in rows)
 print(len(lines),sum(len(x)+1 for x in lines),dict(cnt))

@@ -151,8 +151,8 @@ const GENERAL3="am|Form of “be”;an|Indefinite article;as|Just like;at|In or 
 const ALLE=new Map();
 function ent(a){let e=ALLE.get(a);if(!e){e={a,v:[],th:{},hand:false};ALLE.set(a,e)}return e}
 for(const row of VOCAB_STR.split(";")){
- const i=row.indexOf("|");if(i<0)continue;let key=row.slice(0,i);const wk=key[0]==="*";if(wk)key=key.slice(1);const vs=row.slice(i+1).split("~"),j=key.indexOf("@");
- if(j<0){const e=ent(key);e.v=vs;if(wk)e.weak=true}else ent(key.slice(0,j)).th[key.slice(j+1)]=vs;
+ const i=row.indexOf("|");if(i<0)continue;let key=row.slice(0,i);const wk=key[0]==="*";if(wk)key=key.slice(1);const tr=+key[0];key=key.slice(1);const vs=row.slice(i+1).split("~"),j=key.indexOf("@");
+ if(j<0){const e=ent(key);e.v=vs;e.tier=tr;if(wk)e.weak=true}else ent(key.slice(0,j)).th[key.slice(j+1)]=vs;
 }
 function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");const e=ent(a.trim());e.hand=true;if(t==="gen")e.v=[c.trim()].concat(e.v);else{e.th[t]=[c.trim()].concat(e.th[t]||[])}}}
 TKEYS.forEach(k=>parseBank(THEMES[k].bank,k));parseBank(GENERAL,"gen");parseBank(GENERAL2,"gen");parseBank(GENERAL3,"gen");
@@ -204,11 +204,20 @@ function template(){
  }
  return null;
 }
+let DLV="medium";
+function tierOf(w){const e=ALLE.get(w);return e.hand?0:(e.tier==null?1:e.tier)}
+function orderCands(a){
+ const t=[[],[],[]];for(const x of a)t[tierOf(x)].push(x);
+ const sh=shuffle;
+ if(DLV==="easy")return sh(t[0]).concat(sh(t[1]),sh(t[2]));
+ if(DLV==="medium")return sh(t[0].concat(t[1])).concat(sh(t[2]));
+ if(DLV==="hard")return sh(t[1].concat(t[2])).concat(sh(t[0]));
+ return sh(t[2]).concat(sh(t[1]),sh(t[0]))}
 function solveGrid(L,themeWords,budget,tset,pool){
  const slots=slotsOf(L),grid=Array(NC).fill("");
  const through=Array.from({length:NC},()=>[]);
  slots.forEach((s,si)=>s.cells.forEach((c,k)=>through[c].push([si,k])));
- slots.forEach(s=>{const all=pool[s.cells.length]||[],th=all.filter(w=>tset.has(w)),rest=all.filter(w=>!tset.has(w));s.cand=shuffle(th).concat(shuffle(rest.filter(x=>!WEAKSET.has(x)))).concat(shuffle(rest.filter(x=>WEAKSET.has(x))));s.word=null});
+ slots.forEach(s=>{const all=pool[s.cells.length]||[],th=all.filter(w=>tset.has(w)),rest=all.filter(w=>!tset.has(w));s.cand=shuffle(th).concat(orderCands(rest));s.word=null});
  let calls=0;
  function apply(si,w){
   const s=slots[si],newCells=[];
@@ -241,20 +250,28 @@ function solveGrid(L,themeWords,budget,tset,pool){
  return rec()?{grid,slots}:null;
 }
 const TPL=["00000000011111110111111101101111011001110111100001110111011101110110111101110111", "00000000011111110111111101101111011010000111011101110111011101110111101101110111", "00000000011111110111111101101111011101110111100001100111011101110111011101110111", "00000000011111110111111101101111011101110111100001110111011001110111011101110111", "00000000011111110111111101101111011110000111011101100111011101110111011101110111", "00000000011111110111111101110111011000110111110101111010011101110111011101110111", "00000000011111110111111101110111011001110111001101111000011111110110111101110111", "00000000011111110111111101110111011011100110100101110111011101110111011101110111", "00000000011111110111111101110111011011100111100101100111011101110111011101110111", "00000000011111110111111101110111011101100110011101111001011101110111011101101111", "00000000011111110111111101110111011101110111100101110110011001110111011101110111", "00000000011111110111111101110111011110000110011101110111011101110110111101110111", "00000000011111110111111101110111011110000110011101110111011101110111011101101111", "00000000011111110111111101110111011110010110011001110111011101110111011101101111", "00000000011111110111111101110111011110010110011101110110011101110111011101101111", "00000000011111110111111101111001011101110110011101111100011101110111011101110111", "00000000011111110111111101111010011001110111011101111100011101110111011101110111", "00000000011111110111111101111011011001110111011101111000011101110111011101110111", "00000000011111110111111101111011011001110111100001110111011101110110111101110111", "00000000011111110111111101111011011010110111011101111000011101110111011101110111", "00000000011111110111111101111011011101100111100101100111011101110111011101110111", "00000000011111110111111101111011011110000111011101100111011101110111101101110111", "00000000011111110111111101111101011001110111011101111000011101110111011101101111", "00000000011111110111111101111110011001110111011101111001011101100111011101110111"];
-function genPuzzle(theme){
- const pool=poolFor(theme);
+function genPuzzle(theme,diff){
+ DLV=diff||"medium";
+ const pool0=poolFor(theme);
+ const keep=w=>{const t=tierOf(w),n=w.length;return DLV==="hard"?(t>=1||n<=3):DLV==="genius"?(n<=3||t>=1):true};
+ const poolF={};for(const n in pool0)poolF[n]=pool0[n].filter(keep);
  const tws=shuffle(ENT.filter(e=>e.th[theme]&&e.th[theme].length&&e.a.length>=3).map(e=>e.a)),tset=new Set(tws);
  for(let att=0;att<300;att++){
   const tw=tws.slice(0,att<8?3:0);
   const L=att<60?Uint8Array.from(TPL[Math.floor(rnd()*TPL.length)],Number):template();if(!L)continue;
   for(let k=0;k<(att<60?6:14);k++){
-   const res=solveGrid(L,tw,500,tset,pool);
+   const res=solveGrid(L,tw,500,tset,att<40?poolF:pool0);
    if(res){
     const ch=Array(NC).fill(""),clue=Array(NC).fill(null),words=[];
     res.grid.forEach((x,i)=>{if(L[i])ch[i]=x});
     for(const sl of res.slots){
      const e=ALLE.get(sl.word),vs=(e.th[theme]&&e.th[theme].length)?e.th[theme]:e.v;
-     const ei=vs.findIndex(x=>x.startsWith("E:"));const text=ei>=0&&rnd()<.6?vs[ei]:vs[Math.floor(rnd()*vs.length)];
+     const ei=vs.findIndex(x=>x.startsWith("E:")),plain=vs.filter(x=>!x.startsWith("E:"));
+     let text;
+     if(DLV==="easy")text=ei>=0&&rnd()<.8?vs[ei]:vs[0];
+     else if(DLV==="medium")text=ei>=0&&rnd()<.6?vs[ei]:vs[Math.floor(rnd()*vs.length)];
+     else if(DLV==="hard")text=plain.length?plain[Math.floor(rnd()*plain.length)]:vs[0];
+     else text=plain.length?plain[plain.length-1]:vs[0];
      if(!clue[sl.clueCell])clue[sl.clueCell]=[-1,-1];
      clue[sl.clueCell][sl.dir==="a"?0:1]=words.length;
      words.push({ans:sl.word,text,long:text,dir:sl.dir,cells:sl.cells,theme:!!(e.th[theme]&&e.th[theme].length),clueCell:sl.clueCell,done:false});
@@ -266,8 +283,10 @@ function genPuzzle(theme){
  throw new Error("puzzle generation failed");
 }
 /* ---------- game state ---------- */
-const FILLP={easy:.38,medium:.26,hard:.15};
-const DIFFNOTE={easy:"More starting letters, 3 hints, gentle AI.",medium:"Balanced board, 1 hint, solid AI.",hard:"Few starting letters, no hints, ruthless AI."};
+const FILLP={easy:.38,medium:.26,hard:.17,genius:.1};
+const HINTS={easy:3,medium:2,hard:1,genius:1};
+const AIP={easy:{min:1,max:3,miss:.35,rand:.7},medium:{min:2,max:4,miss:.25,rand:.3},hard:{min:3,max:5,miss:.12,rand:.1},genius:{min:4,max:5,miss:.05,rand:0}};
+const DIFFNOTE={easy:"More starting letters, 3 hints, gentle AI.",medium:"Balanced board, 2 hints, solid AI.",hard:"Trickier words, fewer starting letters, 1 hint, sharp AI.",genius:"Rare words, cryptic clues, 1 hint, near-flawless AI."};
 function ymd(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dailyInfo(){const d=new Date();const idx=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return{date:ymd(d),theme:TKEYS[idx%TKEYS.length],no:idx-20400}}
 function sanitize(rack){
@@ -284,7 +303,7 @@ function newGame(mode,theme,diff,seedStr){
 function newGame2(mode,theme,diff,seedStr){
  const d=mode==="daily"?"medium":diff;
  G={mode,theme,diff:d,rs:hash(seedStr||(Math.random()+"|"+Date.now()))};G.ts=G.rs;
- const p=genPuzzle(theme);
+ const p=genPuzzle(theme,d);
  G.ch=p.ch;G.clue=p.clue;G.words=p.words;
  G.fill=Array(NC).fill("");G.by=Array(NC).fill("");
  G.cw=Array.from({length:NC},()=>[]);G.words.forEach((w,wi)=>w.cells.forEach(i=>G.cw[i].push(wi)));
@@ -295,7 +314,7 @@ function newGame2(mode,theme,diff,seedStr){
  G.words.forEach(w=>{w.done=w.cells.every(i=>G.fill[i])});
  G.empty0=G.ch.filter((c,i)=>c&&!G.fill[i]).length;
  G.rack=sanitize([]);G.aiRack=sanitize([]);
- Object.assign(G,{turn:0,score:0,ai:0,mistakes:0,hints:mode==="daily"?1:{easy:3,medium:1,hard:0}[d],date:ymd(),over:false,busy:false,bingos:0,best:{w:"",s:0},wordsDone:0,last:[],lastBy:"",msg:"Drag tiles onto the grid, or tap a clue and tap tiles.",msg2:""});
+ Object.assign(G,{turn:0,score:0,ai:0,mistakes:0,hints:mode==="daily"?1:HINTS[d],date:ymd(),over:false,busy:false,bingos:0,best:{w:"",s:0},wordsDone:0,last:[],lastBy:"",msg:"Drag tiles onto the grid, or tap a clue and tap tiles.",msg2:""});
  pend=new Map();sel=null;cursor=null;actW=-1;
  save();renderGame();
 }
@@ -356,7 +375,7 @@ function home(){
  <div class="card daily"><div class="ic">${T.icon}</div><div class="tx"><h2>Daily Challenge #${di.no}</h2><div class="sub">Today’s theme: ${T.name} · same puzzle for everyone</div><div class="streak">🔥 ${sc}-day streak · best ${st.bestStreak}</div></div></div>
  <button class="btn" onclick="${done!==undefined?"showDailyDone()":"startDaily()"}" style="font-size:18px;padding:14px">${done!==undefined?"✓ Done today · "+done+" pts (view)":"Play today’s puzzle"}</button>
  ${sv&&sv.ch?`<button class="btn sec" onclick="resume()">▶ Continue ${sv.mode==="daily"?"daily":"match"}</button>`:""}
- <div class="seg">${["easy","medium","hard"].map(d=>`<button class="${d===diff?"on":""}" onclick="setDiff('${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
+ <div class="seg">${["easy","medium","hard","genius"].map(d=>`<button class="${d===diff?"on":""}" onclick="setDiff('${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
  <div class="dnote">${DIFFNOTE[diff]}</div>
  <div class="grid2">
   <button class="modebtn" onclick="pickTheme('theme')"><span class="e">🧩</span><b>Themed Match</b><span>Pick a topic, face the AI</span></button>
@@ -508,7 +527,7 @@ function shuffleRack(){if(G.busy)return;recall();const r=G.rack;for(let i=r.leng
 function hint(){
  if(G.busy||G.over)return;
  const gg=goals(),useBank=G.hints<=0&&gg.bank>0;
- if(G.hints<=0&&!useBank)return toast(G.diff==="hard"&&G.mode!=="daily"?"No hints on Hard":"No hints left");
+ if(G.hints<=0&&!useBank)return toast("No hints left");
  const usedK=usedRack();
  let best=null;
  for(let k=0;k<G.rack.length;k++){if(usedK.has(k))continue;
@@ -603,7 +622,7 @@ document.addEventListener("pointercancel",ptrCancel);
 /* ---------- AI ---------- */
 function aiTurn(){
  G.busy=true;renderGame();
- const k=G.diff==="easy"?1+Math.floor(Math.random()*2):G.diff==="medium"?2+Math.floor(Math.random()*3):5;
+ const P=AIP[G.diff]||AIP.medium,k=P.min+Math.floor(Math.random()*(P.max-P.min+1));
  const rack=G.aiRack.slice(),placed=[];let step=0;
  const prio=i=>Math.max(...G.cw[i].map(wi=>(G.words[wi].cells.filter(c=>G.fill[c]).length+1)/G.words[wi].cells.length));
  const next=()=>{
@@ -611,8 +630,9 @@ function aiTurn(){
   const cands=[];
   rack.forEach((t,ti)=>{for(let i=0;i<NC;i++)if(G.ch[i]===t&&!G.fill[i])cands.push({ti,i,p:prio(i)+Math.random()*.01})});
   if(!cands.length)return done();
+  const known=cands.filter(()=>Math.random()>P.miss);if(!known.length)return done();cands.length=0;cands.push(...known);
   cands.sort((a,b)=>b.p-a.p);
-  const pick=G.diff==="hard"?cands[0]:G.diff==="medium"?cands[Math.floor(Math.random()*Math.min(cands.length,Math.max(1,Math.ceil(cands.length*.4))))]:cands[Math.floor(Math.random()*cands.length)];
+  const pick=Math.random()<P.rand?cands[Math.floor(Math.random()*cands.length)]:cands[0];
   G.fill[pick.i]=G.ch[pick.i];G.by[pick.i]="ai";rack.splice(pick.ti,1);placed.push(pick.i);step++;
   G.last=placed.slice();G.lastBy="ai";renderGame();setTimeout(next,380);
  };
