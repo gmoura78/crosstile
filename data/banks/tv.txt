@@ -91,3 +91,28 @@ laugh|___ track on a sitcom
 primetime|Evening viewing hours
 sesame|___ Street
 muppets|Kermit and friends
+tv|Small screen
+pbs|Sesame Street network
+hbo|Premium cable channel
+abc|Network with Good Morning America
+cbs|Network of 60 Minutes
+nbc|Network of The Today Show
+cnn|News channel
+mtv|Music channel
+espn|Sports channel
+bbc|British network
+hd|Sharp picture, for short
+ad|Commercial
+reality|Genre of Big Brother
+dvr|Show recorder
+ep|Single installment, for short
+sit|___com
+sci|___-fi
+gilmore|___ Girls
+modern|___ Family
+breaking|___ Bad
+stranger|___ Things
+grey|___'s Anatomy
+the|Article before Office
+office|The ___ (Dunder Mifflin show)
+simpsons|Springfield's first family

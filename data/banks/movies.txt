@@ -125,3 +125,28 @@ imax|Giant screen format
 pixar|Toy Story studio
 disney|Mouse House
 marvel|Avengers franchise
+fx|Special effects, for short
+cgi|Computer-made effects
+et|Extra-terrestrial
+pg|Parental-guidance rating
+r|Restricted rating
+tv|Small screen
+ad|Movie promo
+dvd|Disc format for films
+hd|Sharp picture, for short
+vhs|Old tape format
+mgm|Lion-logo studio
+hanks|Tom ___
+cruise|Tom ___
+pitt|Brad ___
+reeves|Keanu ___
+kidman|Nicole ___
+lee|Bruce ___
+star|Film headliner
+extra|Background actor
+bond|James ___
+dean|James ___
+wayne|John ___
+oscar|Best Picture trophy
+emmy|Small-screen trophy
+eyes|Wide Shut, in a Kubrick title

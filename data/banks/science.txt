@@ -113,3 +113,33 @@ biology|Study of life
 chemistry|Study of substances
 geology|Study of rocks
 robot|Programmable machine
+h|Hydrogen symbol
+o|Oxygen symbol
+c|Carbon symbol
+n|Nitrogen symbol
+k|Potassium symbol
+he|Helium symbol
+ne|Neon symbol
+fe|Iron symbol
+au|Gold symbol
+ag|Silver symbol
+na|Sodium symbol
+cu|Copper symbol
+zn|Zinc symbol
+pb|Lead symbol
+sn|Tin symbol
+hg|Mercury symbol
+ca|Calcium symbol
+li|Lithium symbol
+dna|Genetic code molecule
+rna|Messenger molecule
+ph|Acidity scale
+co|Carbon monoxide symbol
+mg|Magnesium symbol
+cl|Chlorine symbol
+si|Silicon symbol
+ev|Electron-volt, for short
+nasa|Space agency
+mri|Scan type, initially
+uv|Sun's burning rays, initially
+ir|Heat rays, initially

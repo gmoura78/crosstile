@@ -158,7 +158,8 @@ function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");con
 const EXTRA=__EXTRA__;
 TKEYS.forEach(k=>THEMES[k].bank+=(THEMES[k].bank?";":"")+(EXTRA[k]||""));
 TKEYS.forEach(k=>parseBank(THEMES[k].bank,k));parseBank(GENERAL,"gen");parseBank(GENERAL2,"gen");parseBank(GENERAL3,"gen");
-const ENT=[...ALLE.values()].filter(e=>/^[a-z]{2,9}$/.test(e.a));
+for(const ch of "abcdefghijklmnopqrstuvwxyz"){const e=ent(ch);e.v=["§"];e.tier=1;e.init=true}
+const ENT=[...ALLE.values()].filter(e=>/^[a-z]{1,9}$/.test(e.a));
 const WEAKSET=new Set(ENT.filter(e=>e.weak).map(e=>e.a));
 function poolFor(theme){const by={};for(const e of ENT)if(e.v.length||(e.th[theme]&&e.th[theme].length))(by[e.a.length]=by[e.a.length]||[]).push(e.a);return by}
 const mem={};
@@ -174,22 +175,27 @@ function slotsOf(L){
  const slots=[];
  for(let r=0;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=2&&run[0]%C>0)slots.push({cells:run,dir:"a",clueCell:run[0]-1})}
  for(let c=0;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=2&&run[0]>=C)slots.push({cells:run,dir:"d",clueCell:run[0]-C})}
+ const cov=new Uint8Array(NC);slots.forEach(sl=>sl.cells.forEach(c=>cov[c]=1));
+ for(let i=C;i<NC;i++){if(!L[i]||cov[i])continue;
+  if(i%C>0&&!L[i-1])slots.push({cells:[i],dir:"a",clueCell:i-1});
+  if(i>=C&&!L[i-C])slots.push({cells:[i],dir:"d",clueCell:i-C})}
  return slots;
 }
-let TCL=[26,30],TWO=4,MAXA=7,MAXD=9,TRATE=.28,TIT=3000,TACC=.03;
+let TCL=[26,30],TWO=4,MAXA=7,MAXD=9,TRATE=.28,TIT=3000,TACC=.03,OMAX=0;
 function analyze(L){
  const okH=new Uint8Array(NC),okV=new Uint8Array(NC);let cst=0,twos=0,longs=0;
  for(let r=1;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line)){
   if(run.length>=2){if(run.length===2)twos++;if(r>1&&run.length>MAXA)cst+=3*(run.length-MAXA);run.forEach(i=>okH[i]=1)}}}
  for(let c=1;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line)){
   if(run.length>=2){if(run.length===2)twos++;if(c>1&&run.length>MAXD)cst+=3*(run.length-MAXD);run.forEach(i=>okV[i]=1)}}}
- let dead=0,clues=0;
+ let dead=0,clues=0,orph=0;
+ const isO=i=>L[i]&&!okH[i]&&!okV[i];
  for(let i=1;i<NC;i++){
   const r=Math.floor(i/C),c=i%C;
-  if(L[i]){if(!okH[i]&&!okV[i])cst+=3}
-  else{const rt=c+1<C&&L[i+1]&&okH[i+1],dn=r+1<R&&L[i+C]&&okV[i+C];if(!rt&&!dn)dead++;clues++}
+  if(L[i]){if(!okH[i]&&!okV[i]){if((c>0&&!L[i-1])||(r>0&&!L[i-C]))orph++;else cst+=3}}
+  else{const rt=c+1<C&&L[i+1]&&(okH[i+1]||isO(i+1)),dn=r+1<R&&L[i+C]&&(okV[i+C]||isO(i+C));if(!rt&&!dn)dead++;clues++}
  }
- cst+=4*dead;if(twos>TWO)cst+=twos-TWO;if(clues<TCL[0])cst+=TCL[0]-clues;if(clues>TCL[1])cst+=clues-TCL[1];
+ cst+=4*dead;if(orph>OMAX)cst+=2*(orph-OMAX);if(twos>TWO)cst+=twos-TWO;if(clues<TCL[0])cst+=TCL[0]-clues;if(clues>TCL[1])cst+=clues-TCL[1];
  return cst;
 }
 function template(){
@@ -226,8 +232,8 @@ function solveGrid(L,themeWords,budget,tset,pool){
   for(let k=0;k<w.length;k++){const c=s.cells[k];if(grid[c]&&grid[c]!==w[k])return null;if(!grid[c])newCells.push(c)}
   s.word=w;for(const c of newCells)grid[c]=w[s.cells.indexOf(c)];
   const touched=[];let ok=true;
-  for(const c of newCells)for(const[sj,k]of through[c]){const t=slots[sj];if(t.word)continue;const ch=grid[c];const nw=t.cand.filter(x=>x[k]===ch&&x!==w);touched.push([t,t.cand]);t.cand=nw;if(!nw.length)ok=false}
-  if(ok)for(const t of slots)if(!t.word&&t.cells.length===w.length&&t.cand.includes(w)){touched.push([t,t.cand]);t.cand=t.cand.filter(x=>x!==w)}
+  for(const c of newCells)for(const[sj,k]of through[c]){const t=slots[sj];if(t.word)continue;const ch=grid[c];const nw=t.cand.filter(x=>x[k]===ch&&(x!==w||w.length===1));touched.push([t,t.cand]);t.cand=nw;if(!nw.length)ok=false}
+  if(ok&&w.length>1)for(const t of slots)if(!t.word&&t.cells.length===w.length&&t.cand.includes(w)){touched.push([t,t.cand]);t.cand=t.cand.filter(x=>x!==w)}
   if(ok)for(const t of slots)if(!t.word&&!t.cand.length){ok=false;break}
   const undo=()=>{for(let i=touched.length-1;i>=0;i--)touched[i][0].cand=touched[i][1];for(const c of newCells)grid[c]="";s.word=null};
   if(!ok){undo();return null}
@@ -286,20 +292,20 @@ function improve(slots,grid,tset,pool,ms){
   else old.forEach(w=>used.add(w));
  }
  return acc}
-const TPL=["00000000011111110111111101101111011001110111100001110111011101110110111101110111", "00000000011111110111111101101111011101110111100001100111011101110111011101110111", "00000000011111110111111101101111011101110111100001110111011001110111011101110111", "00000000011111110111111101101111011110000111011101100111011101110111011101110111", "00000000011111110111111101110111011011100110100101110111011101110111011101110111", "00000000011111110111111101110111011011100111100101100111011101110111011101110111", "00000000011111110111111101110111011110000110011101110111011101110110111101110111", "00000000011111110111111101110111011110000110011101110111011101110111011101101111", "00000000011111110111111101110111011110010110011001110111011101110111011101101111", "00000000011111110111111101110111011110010110011101110110011101110111011101101111", "00000000011111110111111101111011011010110111011101111000011101110111011101110111"];
+const TPL=["00000000011111110111111101101111011011100111010101101000011101110111111101110111", "00000000011111110111111101101111011110100111010101101010011101110111011101110111", "00000000011111110111111101110111011010100111010101101011011101110111111101110111", "00000000011111110111111101110111011011110111010101101011011101110111101001110101", "00000000011111110111111101110111011011110111011101101000011101110111011101110111", "00000000011111110111111101110111011101010110101001110111011011110111011101101111", "00000000011111110111111101110111011010010111011101101110011101110111011101111011", "00000000011111110111111101110111011011100110100101111110011101110111011101101111", "00000000011111110111111101110111011011100111000101101111011111110110111001111101", "00000000011111110111111101110111011011100111100101101110011101110111011101110111", "00000000011111110111111101110111011011100111100101101110011101110111011101111011", "00000000011111110111111101110111011101010110101001100111011111110111011101111011", "00000000011111110111111101110111011101010110101001110101011011110111111101101111", "00000000011111110111111101110111011101010110101001110111011101110111011101101111", "00000000011111110111111101110111011110100110011101111101011101110111011001111101", "00000000011111110111111101110111011110100110011101111101011101110111011101101011", "00000000011111110111111101111101011101110110101001100111011101110111011101110111"];
 function genPuzzle(theme,diff){
  DLV=diff||"medium";
- const tws=shuffle(ENT.filter(e=>e.th[theme]&&e.th[theme].length&&e.a.length>=3).map(e=>e.a)),tset=new Set(tws);
+ const tws=shuffle(ENT.filter(e=>e.th[theme]&&e.th[theme].length&&e.a.length>=3).map(e=>e.a)),tset=new Set(ENT.filter(e=>e.th[theme]&&e.th[theme].length).map(e=>e.a));
  const pool0=poolFor(theme);
  const poor=w=>{const e=ALLE.get(w);if(e.hand)return false;const v=e.v;return !v.some(x=>!x.includes("___")&&!x.startsWith("E:"))&&!v.some(x=>x.startsWith("E:"))};
  const keep=w=>{if(tset.has(w))return true;if(poor(w))return false;const t=tierOf(w),n=w.length;return DLV==="hard"?(t>=1||n<=3):DLV==="genius"?(n<=3||t>=1):true};
  const poolF={};for(const n in pool0)poolF[n]=pool0[n].filter(keep);
  const t0=Date.now();let best=null,found=0;
  for(let att=0;att<300;att++){
-  if(best&&(found>=12||att>=45))break;
+  if(best&&(found>=12||att>=32))break;
   const tw=att<TWN[0]?tws.slice(0,TWN[1]):[];
-  const L=att<60?Uint8Array.from(TPL[Math.floor(rnd()*TPL.length)],Number):template();if(!L)continue;
-  for(let k=0;k<(att<60?6:14);k++){
+  const L=att<200?Uint8Array.from(TPL[Math.floor(rnd()*TPL.length)],Number):template();if(!L)continue;
+  for(let k=0;k<(att<200?6:14);k++){
    const res=solveGrid(L,tw,500,tset,att<40?poolF:pool0);
    if(res){
     const ch=Array(NC).fill(""),clue=Array(NC).fill(null),words=[];
@@ -309,7 +315,9 @@ function genPuzzle(theme,diff){
      const isTh=!!(e.th[theme]&&e.th[theme].length);const vs2=isTh?vs:(vs.some(x=>!x.includes("___"))?vs.filter(x=>!x.includes("___")):vs);
      const ei=vs2.findIndex(x=>x.startsWith("E:")),plain=vs2.filter(x=>!x.startsWith("E:"));
      let text;
-     if(DLV==="easy")text=ei>=0&&rnd()<.8?vs2[ei]:vs2[0];
+     if(sl.word.length===1&&!isTh){const L1=sl.word,pw=tws.filter(x=>x[0]===L1&&x.length>=4).concat(ENT.filter(x=>!x.init&&x.a[0]===L1&&x.a.length>=4&&x.a.length<=7&&(x.hand||x.tier===0)).map(x=>x.a));const pick=pw.length?pw[Math.floor(rnd()*pw.length)]:L1;text="1st letter of "+pick.toUpperCase()}
+     else if(isTh&&vs.some(x=>x.includes("___"))&&rnd()<.5)text=vs.filter(x=>x.includes("___"))[0];
+     else if(DLV==="easy")text=ei>=0&&rnd()<.8?vs2[ei]:vs2[0];
      else if(DLV==="medium")text=ei>=0&&rnd()<.6?vs2[ei]:vs2[Math.floor(rnd()*vs2.length)];
      else if(DLV==="hard")text=plain.length?plain[Math.floor(rnd()*plain.length)]:vs2[0];
      else text=plain.length?plain[plain.length-1]:vs2[0];
@@ -504,7 +512,7 @@ function renderGame(){
   const w=g.words[zoomW],cr=Math.floor(w.clueCell/C);
   const pat=w.cells.map(i=>g.fill[i]?g.fill[i].toUpperCase():(pend.has(i)?g.rack[pend.get(i)].toUpperCase():"_")).join(" ");
   const pos=cr<=5?`top:calc(var(--cs)*${cr+1} + 6px)`:`bottom:calc(var(--cs)*${R-cr} + 6px)`;
-  pop=`<div class="zoom" style="${pos}" onclick="zoomW=-1;renderGame()"><div class="zt">${w.dir==="a"?"→":"↓"} ${w.text.startsWith("E:")?'<span class="zem">'+w.text.slice(2)+"</span> Picture clue":esc(w.long||w.text)}</div><div class="zp">${pat} <span>· ${w.ans.length} letters</span></div></div>`;
+  pop=`<div class="zoom" style="${pos}" onclick="zoomW=-1;renderGame()"><div class="zt">${w.dir==="a"?"→":"↓"} ${w.text.startsWith("E:")?'<span class="zem">'+w.text.slice(2)+"</span> Picture clue":esc(w.long||w.text)}</div><div class="zp">${pat} <span>· ${w.ans.length} letter${w.ans.length>1?"s":""}</span></div></div>`;
  }
  const used=usedRack();
  const rack=g.rack.map((ch,k)=>`<div class="rt ${used.has(k)?"used":""} ${sel===k?"sel":""}" data-k="${k}"><b>${ch.toUpperCase()}</b></div>`).join("")+"<div class=\"rt empty\"></div>".repeat(Math.max(0,5-g.rack.length));

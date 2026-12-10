@@ -219,3 +219,38 @@ trumpet|Brass instrument with valves
 trombone|Brass slide instrument
 clarinet|Single-reed woodwind
 bagpipes|Scottish wind instrument
+dj|Disc jockey
+lp|Long-playing record
+ep|Short album, for short
+cd|Compact disc
+rb|Soul-pop style, initially
+mc|Rapper at the mic, for short
+hendrix|Jimi ___
+marley|Bob ___
+ono|Yoko ___
+dre|Dr. ___
+lopez|Jennifer ___
+bowie|David ___
+dylan|Bob ___
+elvis|___ Presley
+swift|Taylor ___
+cobain|Kurt ___
+mercury|Freddie ___
+lennon|John ___
+jagger|Mick ___
+sting|Gordon Sumner, familiarly
+bono|Paul Hewson, familiarly
+abba|Swedish group of Waterloo
+pop|Genre or soda
+do|First note of the scale
+re|Second note of the scale
+mi|Third note of the scale
+fa|Fourth note of the scale
+so|Fifth note of the scale
+la|Sixth note of the scale
+ti|Seventh note of the scale
+fm|Radio band
+am|Radio band
+mp|Moderately soft, in music
+ff|Very loud, in music
+tv|Music video medium

@@ -107,3 +107,23 @@ boston|Tea party city
 tea|Boston Party drink
 liberty|Statue of ___
 bell|Liberty ___
+bc|Before Christ
+ad|Anno Domini
+ww|___I or ___II
+usa|Nation founded in 1776
+un|Post-war world body
+nato|Western alliance
+ussr|Cold War rival
+fdr|New Deal president
+jfk|35th president, initially
+mlk|Civil rights leader, initially
+abe|Honest ___ Lincoln
+ike|Eisenhower, familiarly
+tut|King of Egypt, for short
+rex|Latin for king
+ere|Before
+era|Period of history
+age|Iron or Bronze ___
+war|Battle series
+king|Monarch
+queen|Female monarch

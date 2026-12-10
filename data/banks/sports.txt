@@ -148,3 +148,34 @@ rowing|Oar sport
 diving|Pool platform sport
 surf|Ride waves
 swim|Pool activity
+mvp|Top player award
+nba|Hoops league
+nfl|Gridiron league
+mlb|Baseball league
+nhl|Ice hockey league
+fifa|Soccer's governing body
+ioc|Olympic org.
+era|Pitcher's stat
+rbi|Batter's stat
+ot|Extra period
+pk|Penalty kick
+hr|Home run, for short
+pb|Personal best
+ref|Whistle blower
+ump|Diamond official
+pga|Golf tour org.
+atp|Men's tennis tour
+wnba|Women's pro hoops league
+jordan|Michael ___
+james|LeBron ___
+woods|Tiger ___
+bolt|Usain ___
+tyson|Mike ___
+brady|Tom ___
+ruth|Babe ___
+ali|Muhammad ___
+super|___ Bowl
+world|___ Cup
+final|Last game
+ko|Boxing ending
+tko|Referee-stopped bout

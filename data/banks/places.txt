@@ -120,3 +120,28 @@ plaza|Town square
 museum|Art or history building
 castle|Fortified palace
 tower|Tall structure
+la|City of Angels, for short
+ny|The Empire State
+nyc|Big Apple, for short
+dc|Capital city, for short
+uk|Britain, for short
+us|America, for short
+usa|Stars and Stripes country
+uae|Dubai's country, initially
+eu|Brussels-based union
+un|New York-based world body
+tx|Texas, for short
+ca|Golden State, for short
+fl|Sunshine State, for short
+ak|Alaska, for short
+hi|Hawaii, for short
+mt|Mount, for short
+st|Street or saint
+ave|Boulevard's cousin
+rd|Road, for short
+sf|Golden Gate city, for short
+vegas|Sin City
+rio|Brazil's carnival city
+nile|Egypt's river
+eiffel|___ Tower
+big|___ Ben

@@ -131,3 +131,27 @@ pizza|Pepperoni pie
 lasagna|Layered pasta bake
 risotto|Creamy Italian rice
 omelet|Folded egg dish
+blt|Bacon sandwich, initially
+pb|Peanut butter, for short
+oj|Breakfast juice, for short
+ice|Cold cubes
+pie|Pumpkin ___
+mac|___ and cheese
+pbj|Lunchbox sandwich, initially
+bbq|Backyard cookout, for short
+msg|Flavor enhancer, initially
+rd|Dietitian, initially
+tsp|Recipe measure, for short
+oz|Weight unit, for short
+lb|Weight unit, for short
+ham|Pork cut
+rye|Deli bread
+tea|Brewed drink
+egg|Omelet base
+oat|Porridge grain
+jam|Toast spread
+yam|Sweet potato cousin
+fig|Newton filling
+nut|Almond or pecan
+ale|Pub drink
+rum|Pirate's drink
