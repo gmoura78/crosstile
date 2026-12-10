@@ -119,6 +119,10 @@ pre.share{background:var(--panel2);border-radius:12px;padding:10px;font:13px/1.4
 .tbar{position:relative;height:12px;background:#0003;border-radius:9px;margin:14px 8px 22px}.tbar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f7b733,#fc4a1a)}.tbar b{position:absolute;top:16px;transform:translateX(-50%);font-size:11px}
 .chests{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}.chests button{font-size:28px;padding:8px 2px;border-radius:12px;border:0;background:#ffffff14;color:inherit;display:flex;flex-direction:column;align-items:center}.chests small{font-size:10px}.chests .rdy{background:#f7b73355;box-shadow:0 0 0 2px #f7b733}
 .goal{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #ffffff22;font-size:14px}.goal.ok{opacity:.65}.goal em{font-style:normal;font-weight:700}.gb{height:6px;background:#0003;border-radius:4px;margin-top:5px}.gb i{display:block;height:100%;background:#4cd964;border-radius:4px}
+.ribbon{align-self:center;margin:4px 0 2px;padding:3px 22px;font-weight:800;font-size:14px;color:#1b2a8a;background:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
+.week{display:flex;justify-content:space-around;margin:8px 0}.week div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;opacity:.75}.week i{width:26px;height:26px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-style:normal;font-weight:800}.week .on i{background:#d6246e}.week .tod{opacity:1;font-weight:800}
+.flame{text-align:center;margin:6px 0}.flame b{font-size:38px;display:block}.flame span{font-size:18px;font-weight:800}
+.vs{display:block;text-align:center;text-decoration:underline;margin:8px 0;cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -278,7 +282,7 @@ function newGame(mode,theme,diff,seedStr){
 }
 function newGame2(mode,theme,diff,seedStr){
  const d=mode==="daily"?"medium":diff;
- G={mode,theme,diff:d,rs:hash(seedStr||(Math.random()+"|"+Date.now()))};
+ G={mode,theme,diff:d,rs:hash(seedStr||(Math.random()+"|"+Date.now()))};G.ts=G.rs;
  const p=genPuzzle(theme);
  G.ch=p.ch;G.clue=p.clue;G.words=p.words;
  G.fill=Array(NC).fill("");G.by=Array(NC).fill("");
@@ -406,6 +410,15 @@ function bannerText(){
  if(actW<0)return null;const w=G.words[actW];
  return(w.dir==="a"?"→ ":"↓ ")+(w.text.startsWith("E:")?"Picture clue "+w.text.slice(2):(w.long||w.text))+" ("+w.ans.length+")";
 }
+const TTL={movies:["Lights, Camera, Action!","Silver Screen Showdown","Blockbuster Brainteaser"],sports:["Game Day Grid","Going for Gold!","Champions’ Challenge"],tv:["Prime Time Puzzle","Binge-Worthy Brainteaser","Channel Surfing"],places:["Around the World","Passport Stamp!","Wanderlust Grid"],history:["Time Traveler’s Test","Pages of the Past","Echoes of History"],music:["Name That Tune","Chart Toppers!","Encore Edition"],science:["Lab Coat Logic","Eureka Moment!","Brainy Beakers"],food:["Kitchen Crossword","Tasty Teasers","Chef’s Special"]};
+let lastResult="";
+function puzzleTitle(g){const a=TTL[g.theme]||[THEMES[g.theme].name];return a[hash(String(g.ts||g.theme))%a.length]}
+function viewSolved(){closeModal();G.review=true;renderGame()}
+function backToResult(){modal(lastResult,false)}
+function nextGame(){G.mode==="daily"?home():again()}
+function weekStrip(st){
+ const d=new Date(),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate());mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+ return `<div class="week">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((n,i)=>{const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),on=st.daily[k]!==undefined,tod=k===ymd();return`<div class="${on?"on":""}${tod?" tod":""}"><i>${on?"✓":""}</i><span>${n}</span></div>`}).join("")}</div>`}
 function renderGame(){
  const g=G;
  const hl=new Set();if(actW>=0)g.words[actW].cells.forEach(i=>hl.add(i));
@@ -444,10 +457,11 @@ function renderGame(){
  const T=THEMES[g.theme],title=g.mode==="daily"?"Daily vs AI":"vs AI · "+g.diff;
  $("#app").innerHTML=`<div class="gtop"><button class="x" onclick="leave()">✕</button><div class="ttl">${T.icon} ${title}<small>${T.name} · ${left} letters left</small></div><button class="hp" onclick="showHelp()">?</button></div>
  <div class="scores">${scorebox}</div>
+ <div class="ribbon">${esc(puzzleTitle(g))}</div>
  <div class="boardwrap"><div class="board" id="board">${cells}${pop}</div></div>
  <div class="status"><div class="s1 ${cl}">${esc(s1||"")}</div><div class="s2">${esc(s2||"")}</div></div>
  <div class="rack" id="rack">${rack}</div>
- <div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints+goals().bank} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${pend.size&&!g.busy&&!g.over?"":"disabled"}>Play</button></div>`;
+ ${g.over&&g.review?`<div class="acts"><button class="btn sec" onclick="backToResult()">Back</button><button class="btn big" onclick="nextGame()" style="flex:2">Next Game<small>Puzzle ${stats().games+1}</small></button></div>`:`<div class="acts"><button class="btn sec" onclick="recall()">Recall</button><button class="btn sec" onclick="shuffleRack()">Shuffle</button><button class="btn sec" onclick="hint()">Hint<small>${g.hints+goals().bank} left</small></button><button class="btn sec" onclick="askSwap()">Swap</button><button class="btn big" onclick="submit()" ${pend.size&&!g.busy&&!g.over?"":"disabled"}>Play</button></div>`}`;
  fit();
  g.badCells=null;
 }
@@ -626,12 +640,14 @@ function finish(){
   if(s.daily[t]===undefined){goalAdd("daily");s.daily[t]=G.score;s.dailyAi[t]=G.ai;s.streak=s.last===y?s.streak+1:1;s.last=t;if(s.streak>s.bestStreak)s.bestStreak=s.streak}
  }
  const head=w==="win"?"🎉 You win!":w==="lose"?"🤖 AI wins":"🤝 It’s a draw";
- const extra=`<div class="kv"><div style="${w==="win"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.score}</b><span>You${hi?" · new high score!":""}</span></div><div style="${w==="lose"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.ai}</b><span>AI (${G.diff})</span></div><div><b>${G.wordsDone}</b><span>Words you finished</span></div><div><b>${G.mistakes}</b><span>Wrong letters</span></div>${G.mode==="daily"?`<div style="grid-column:1/3"><b>🔥 ${s.streak}</b><span>Day streak</span></div>`:""}</div>`;
+ const extra=`<div class="kv"><div style="${w==="win"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.score}</b><span>You${hi?" · new high score!":""}</span></div><div style="${w==="lose"?"box-shadow:inset 0 0 0 2px var(--acc)":""}"><b>${G.ai}</b><span>AI (${G.diff})</span></div><div><b>${G.wordsDone}</b><span>Words you finished</span></div><div><b>${G.mistakes}</b><span>Wrong letters</span></div></div>`;
  store.set("ct_stats",s);
  const share=G.mode==="daily"?`<pre class="share" id="shr">${shareText()}</pre>`:"";
- const btns=G.mode==="daily"?`<button class="btn sec" onclick="copyShare()">Copy result</button>`:`<button class="btn sec" onclick="again()">Play again</button>`;
+ const btns=G.mode==="daily"?`<button class="btn sec" onclick="copyShare()">Copy result</button>`:`<button class="btn sec" onclick="again()">Next game<small style="display:block;font-size:10px;opacity:.7">Puzzle ${s.games+1}</small></button>`;
  renderGame();
- modal(`<h2 style="text-align:center">${head}</h2>${extra}${share}<div class="row">${btns}<button class="btn" onclick="home()">Home</button></div>`,false);
+ const flame=G.mode==="daily"?`<div class="flame"><b>${s.streak}</b><span>day streak!</span></div>${weekStrip(s)}`:"";
+ lastResult=`<h2 style="text-align:center">${head}</h2>${flame}${extra}${share}<a class="vs" onclick="viewSolved()">View solved</a><div class="row">${btns}<button class="btn" onclick="home()">Home</button></div>`;
+ modal(lastResult,false);
 }
 function again(){closeModal();newGame(G.mode,G.theme,G.diff)}
 try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
