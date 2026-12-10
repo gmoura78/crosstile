@@ -119,7 +119,7 @@ def variants(lem,pos,off,fills):
                 if aw.isalpha() and aw.islower() and zf(aw,'en')>=4.0 and not bad(lem,aw) and aw not in BLOCK:v.append(('anto','Opposite of '+aw))
     # group (disabled: examples were too arbitrary)
     if False:
-        ds=[w for w in set(descendants(k)) if zf(w,'en')>=4.4 and not bad(lem,w) and 3<=len(w)<=7 and w not in BLOCK]
+        ds=[w for w in set(descendants(k)) if zf(w,'en')>=4.4 and not bad(lem,w) and 3<=len(w)<=9 and w not in BLOCK]
         if len(ds)>=3:
             ds.sort(key=lambda x:-zf(x,'en'));a,b,c=ds[:3];v.append(('group',a.capitalize()+', '+b+' or '+c))
     # synonym
@@ -145,13 +145,13 @@ FLAG=set()
 for e,d in EM.EMOJI_DATA.items():
     if d.get('status',0)<=2 and d['E']<=13:
         n=d['en'].strip(':').lower().replace('_',' ')
-        if re.fullmatch(r'[a-z]{3,7}',n):
+        if re.fullmatch(r'[a-z]{3,9}',n):
             names.setdefault(n,e)
             if len(e)==2 and 0x1F1E6<=ord(e[0])<=0x1F1FF:FLAG.add(n)
 def build():
     rows={}
     for lem,pp in index.items():
-        if not(3<=len(lem)<=7):continue
+        if not(3<=len(lem)<=9):continue
         z=zf(lem,'en')
         if z<(4.0 if len(lem)==3 else 3.3) or lem not in DICT or lem in BLOCK or lem in WEAK:continue
         if lem.endswith('s') and not lem.endswith(('ss','us','is')) and (lem[:-1] in index or lem[:-2] in index):continue
@@ -184,9 +184,32 @@ def build():
                     if key not in rows:rows[key]=tv[:3]
     # flags -> places
     for n in FLAG:
-        if 3<=len(n)<=7:rows[n+'@places']=['E:'+names[n]]
+        if 3<=len(n)<=9:rows[n+'@places']=['E:'+names[n]]
     return rows
 rows=build()
+def weakclue(lem):
+    pp=index[lem];pos,(tag,offs)=max(pp.items(),key=lambda kv:kv[1][0])
+    for off in offs[:3]:
+        g=syn[(pos,off)][1].split(';')[0]
+        g=re.sub(r'\([^)]*\)','',g).strip().strip('"').strip()
+        if len(g)<5 or re.match(NAT,g) or re.match(r'(used|of |or |relating|characteri|having|a quantif|being|especially|any |one who|someone)',g.lower()):continue
+        ws=re.findall(r'[a-z]+',g.lower())
+        if lem in ws or any(bad(lem,x) for x in ws if len(x)>=4):continue
+        g=tidy(g)
+        if len(g)>34:
+            m=CLAUSE.search(g,12)
+            if not m or m.start()>34:continue
+            g=g[:m.start()].strip().rstrip(',;:')
+        if len(g)>=6:return g
+    return None
+nw=0
+for lem,pp in index.items():
+    if lem in rows or not(4<=len(lem)<=9) or lem not in DICT or lem in BLOCK or lem in WEAK:continue
+    if zf(lem,'en')<2.4:continue
+    if lem.endswith(('s','ed','ing','ly','er','est')) and (lem[:-1] in index or lem[:-2] in index or lem[:-3] in index):continue
+    c=weakclue(lem)
+    if c:rows['*'+lem]=[c];nw+=1
+print('weak',nw)
 lines=[a+'|'+'~'.join(v) for a,v in sorted(rows.items())]
 open('data/vocab.txt','w',encoding='utf8').write(';'.join(lines))
 cnt=collections.Counter(k.split('@')[1] if '@' in k else 'default' for k in rows)

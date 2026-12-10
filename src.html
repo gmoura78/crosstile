@@ -146,12 +146,13 @@ const GENERAL3="am|Form of “be”;an|Indefinite article;as|Just like;at|In or 
 const ALLE=new Map();
 function ent(a){let e=ALLE.get(a);if(!e){e={a,v:[],th:{},hand:false};ALLE.set(a,e)}return e}
 for(const row of VOCAB_STR.split(";")){
- const i=row.indexOf("|");if(i<0)continue;const key=row.slice(0,i),vs=row.slice(i+1).split("~"),j=key.indexOf("@");
- if(j<0)ent(key).v=vs;else ent(key.slice(0,j)).th[key.slice(j+1)]=vs;
+ const i=row.indexOf("|");if(i<0)continue;let key=row.slice(0,i);const wk=key[0]==="*";if(wk)key=key.slice(1);const vs=row.slice(i+1).split("~"),j=key.indexOf("@");
+ if(j<0){const e=ent(key);e.v=vs;if(wk)e.weak=true}else ent(key.slice(0,j)).th[key.slice(j+1)]=vs;
 }
 function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");const e=ent(a.trim());e.hand=true;if(t==="gen")e.v=[c.trim()].concat(e.v);else{e.th[t]=[c.trim()].concat(e.th[t]||[])}}}
 TKEYS.forEach(k=>parseBank(THEMES[k].bank,k));parseBank(GENERAL,"gen");parseBank(GENERAL2,"gen");parseBank(GENERAL3,"gen");
-const ENT=[...ALLE.values()].filter(e=>/^[a-z]{2,7}$/.test(e.a));
+const ENT=[...ALLE.values()].filter(e=>/^[a-z]{2,9}$/.test(e.a));
+const WEAKSET=new Set(ENT.filter(e=>e.weak).map(e=>e.a));
 function poolFor(theme){const by={};for(const e of ENT)if(e.v.length||(e.th[theme]&&e.th[theme].length))(by[e.a.length]=by[e.a.length]||[]).push(e.a);return by}
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
@@ -168,28 +169,29 @@ function slotsOf(L){
  for(let c=0;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=2&&run[0]>=C)slots.push({cells:run,dir:"d",clueCell:run[0]-C})}
  return slots;
 }
+let TCL=[26,30],TWO=4;
 function analyze(L){
- const okH=new Uint8Array(NC),okV=new Uint8Array(NC);let cst=0,twos=0;
- for(let r=0;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line)){
-  if(run.length>=2){if(run[0]%C===0)cst+=4*run.length;else{if(run.length===2)twos++;if(run.length>7)cst+=run.length-7;run.forEach(i=>okH[i]=1)}}}}
- for(let c=0;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line)){
-  if(run.length>=2){if(run[0]<C)cst+=4*run.length;else{if(run.length===2)twos++;if(run.length>7)cst+=run.length-7;run.forEach(i=>okV[i]=1)}}}}
+ const okH=new Uint8Array(NC),okV=new Uint8Array(NC);let cst=0,twos=0,longs=0;
+ for(let r=1;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line)){
+  if(run.length>=2){if(run.length===2)twos++;if(run.length>=8)cst+=9;run.forEach(i=>okH[i]=1)}}}
+ for(let c=1;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line)){
+  if(run.length>=2){if(run.length===2)twos++;run.forEach(i=>okV[i]=1)}}}
  let dead=0,clues=0;
  for(let i=1;i<NC;i++){
   const r=Math.floor(i/C),c=i%C;
   if(L[i]){if(!okH[i]&&!okV[i])cst+=3}
   else{const rt=c+1<C&&L[i+1]&&okH[i+1],dn=r+1<R&&L[i+C]&&okV[i+C];if(!rt&&!dn)dead++;clues++}
  }
- cst+=4*dead;if(twos>4)cst+=twos-4;if(clues<17)cst+=17-clues;if(clues>27)cst+=clues-27;
+ cst+=4*dead;if(twos>TWO)cst+=twos-TWO;if(clues<TCL[0])cst+=TCL[0]-clues;if(clues>TCL[1])cst+=clues-TCL[1];
  return cst;
 }
 function template(){
- for(let t=0;t<80;t++){
+ for(let t=0;t<200;t++){
   const L=new Uint8Array(NC);
-  for(let i=1;i<NC;i++)L[i]=rnd()<0.3?0:1;
+  for(let r=1;r<R;r++)for(let c=1;c<C;c++)L[r*C+c]=rnd()<0.28?0:1;
   let cur=analyze(L);
-  for(let it=0;it<8000&&cur>0;it++){
-   const i=1+Math.floor(rnd()*(NC-1));
+  for(let it=0;it<3000&&cur>0;it++){
+   const r=1+Math.floor(rnd()*(R-1)),c=1+Math.floor(rnd()*(C-1)),i=r*C+c;
    L[i]^=1;const n=analyze(L);
    if(n<=cur||rnd()<0.03)cur=n;else L[i]^=1;
   }
@@ -201,7 +203,7 @@ function solveGrid(L,themeWords,budget,tset,pool){
  const slots=slotsOf(L),grid=Array(NC).fill("");
  const through=Array.from({length:NC},()=>[]);
  slots.forEach((s,si)=>s.cells.forEach((c,k)=>through[c].push([si,k])));
- slots.forEach(s=>{const all=pool[s.cells.length]||[],th=all.filter(w=>tset.has(w)),rest=all.filter(w=>!tset.has(w));s.cand=shuffle(th).concat(shuffle(rest));s.word=null});
+ slots.forEach(s=>{const all=pool[s.cells.length]||[],th=all.filter(w=>tset.has(w)),rest=all.filter(w=>!tset.has(w));s.cand=shuffle(th).concat(shuffle(rest.filter(x=>!WEAKSET.has(x)))).concat(shuffle(rest.filter(x=>WEAKSET.has(x))));s.word=null});
  let calls=0;
  function apply(si,w){
   const s=slots[si],newCells=[];
@@ -233,7 +235,7 @@ function solveGrid(L,themeWords,budget,tset,pool){
  }
  return rec()?{grid,slots}:null;
 }
-const TPL=["00000011011111000111111101111011010001111011101110111000101111111011111101110111", "00011000011001110111011101110111101111111011111110001000011101110111011101111111", "00011000011001110111111101011111101110011011011110101110011101110111011101110111", "00000111011110000111011101111111010001111011101010111101101111111011011110111111", "00001111011000000111111101111111010111111011110110001010011111110111011101110111", "00000111011110000111011101101111101110111011111010011101011101110111011101111111", "00000111011110000111111101110111011001110101011110111000101111111011011110111111", "00001110011100010111111101111111101110101001010101101111011111110111111101110111", "00011100011000110111111101111111010011111011111010111001101111111011011110111111", "00001111011100000111111101101111010011111011111110111000101111111011011101111111", "00000111011110000111011101101111001111111011100010001111011101110111011101111111", "00001111011100000110111101111111010111101011110110111011101111110111011101110111", "00001111011100000110111100111111101111111011101010011101011001110111011101110111", "00001111011000000111111101011111101111111011101010111101101011110111011101101111", "00000111011110000111011101110111010001111011101110111010101111010111011101111111", "00001110011100010110111101001111101111111011110110111010101111111011011110111111"];
+const TPL=["00000000011111110111111101101111011001110111100001110111011101110110111101110111", "00000000011111110111111101101111011010000111011101110111011101110111101101110111", "00000000011111110111111101101111011101110111100001100111011101110111011101110111", "00000000011111110111111101101111011101110111100001110111011001110111011101110111", "00000000011111110111111101101111011110000111011101100111011101110111011101110111", "00000000011111110111111101110111011000110111110101111010011101110111011101110111", "00000000011111110111111101110111011001110111001101111000011111110110111101110111", "00000000011111110111111101110111011011100110100101110111011101110111011101110111", "00000000011111110111111101110111011011100111100101100111011101110111011101110111", "00000000011111110111111101110111011101100110011101111001011101110111011101101111", "00000000011111110111111101110111011101110111100101110110011001110111011101110111", "00000000011111110111111101110111011110000110011101110111011101110110111101110111", "00000000011111110111111101110111011110000110011101110111011101110111011101101111", "00000000011111110111111101110111011110010110011001110111011101110111011101101111", "00000000011111110111111101110111011110010110011101110110011101110111011101101111", "00000000011111110111111101111001011101110110011101111100011101110111011101110111", "00000000011111110111111101111010011001110111011101111100011101110111011101110111", "00000000011111110111111101111011011001110111011101111000011101110111011101110111", "00000000011111110111111101111011011001110111100001110111011101110110111101110111", "00000000011111110111111101111011011010110111011101111000011101110111011101110111", "00000000011111110111111101111011011101100111100101100111011101110111011101110111", "00000000011111110111111101111011011110000111011101100111011101110111101101110111", "00000000011111110111111101111101011001110111011101111000011101110111011101101111", "00000000011111110111111101111110011001110111011101111001011101100111011101110111"];
 function genPuzzle(theme){
  const pool=poolFor(theme);
  const tws=shuffle(ENT.filter(e=>e.th[theme]&&e.th[theme].length&&e.a.length>=3).map(e=>e.a)),tset=new Set(tws);
@@ -299,7 +301,7 @@ function scoreCells(cells,rackSize){
  let n=cells.length;const bd=[["Letters",2*n]];let tot=2*n;const comp=[];
  const wis=new Set();cells.forEach(i=>G.cw[i].forEach(w=>wis.add(w)));
  for(const wi of wis){const w=G.words[wi];if(!w.done&&w.cells.every(i=>G.fill[i])){w.done=true;comp.push(w)}}
- for(const w of comp){const L=w.ans.length;const b=3*L+(L>=7?15:L===6?10:L===5?5:0)+(w.theme?5:0);bd.push([w.ans.toUpperCase()+(w.theme?" ★":""),b]);tot+=b;if(b>(G.best.s||0)&&false){}}
+ for(const w of comp){const L=w.ans.length;const b=3*L+(L>=9?30:L===8?22:L>=7?15:L===6?10:L===5?5:0)+(w.theme?5:0);bd.push([w.ans.toUpperCase()+(w.theme?" ★":""),b]);tot+=b;if(b>(G.best.s||0)&&false){}}
  if(comp.length>=2){bd.push(["Combo "+comp.length+" words",10]);tot+=10}
  if(n>=5&&n===rackSize){bd.push(["All 5 tiles",15]);tot+=15}
  return{tot,bd,comp};
@@ -368,7 +370,7 @@ function startDaily(){const di=dailyInfo();newGame("daily",di.theme,"medium","ct
 function resume(){G=store.get("ct2_save",null);if(!G||!G.ch)return home();pend=new Map();sel=null;cursor=null;actW=-1;G.busy=false;renderGame();if(G.aiPending)aiTurn()}
 function showHelp(){
  modal(`<h2>How to play</h2><p>Each <b>clue square</b> has an arrow showing where its answer goes: <b>→</b> across or <b>↓</b> down. You hold <b>5 letter tiles</b>, and every tile belongs somewhere on the grid. <b>Drag</b> a tile onto a square (or tap a square, then a tile), and press <b>Play</b>. Drag a placed tile to move it, or back to the rack. Right letters lock in; wrong ones bounce back and cost points.</p>
- <table class="rules"><tr><td>Each correct letter</td><td>+2</td></tr><tr><td>Finish a word</td><td>+3 per letter</td></tr><tr><td>5-letter word</td><td>+5</td></tr><tr><td>6-letter word</td><td>+10</td></tr><tr><td>7-letter word</td><td>+15</td></tr><tr><td>Theme word ★</td><td>+5</td></tr><tr><td>Finish 2+ words at once</td><td>+10</td></tr><tr><td>Place all 5 tiles correctly</td><td>+15</td></tr><tr><td>Wrong letter</td><td>−2</td></tr></table>
+ <table class="rules"><tr><td>Each correct letter</td><td>+2</td></tr><tr><td>Finish a word</td><td>+3 per letter</td></tr><tr><td>5-letter word</td><td>+5</td></tr><tr><td>6-letter word</td><td>+10</td></tr><tr><td>7-letter word</td><td>+15</td></tr><tr><td>8 / 9-letter word</td><td>+22 / +30</td></tr><tr><td>Theme word ★</td><td>+5</td></tr><tr><td>Finish 2+ words at once</td><td>+10</td></tr><tr><td>Place all 5 tiles correctly</td><td>+15</td></tr><tr><td>Wrong letter</td><td>−2</td></tr></table>
  <p><b>Swap</b> gets 5 new tiles but uses your turn. You and the <b>AI</b> take turns on the same grid and race for the cells. When the last square is filled, the higher score wins. The <b>Daily</b> builds a streak of days completed.</p>
  <div class="row"><button class="btn" onclick="closeModal()">Got it</button></div>`);
 }
