@@ -123,6 +123,7 @@ pre.share{background:var(--panel2);border-radius:12px;padding:10px;font:13px/1.4
 .week{display:flex;justify-content:space-around;margin:8px 0}.week div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;opacity:.75}.week i{width:26px;height:26px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-style:normal;font-weight:800}.week .on i{background:#d6246e}.week .tod{opacity:1;font-weight:800}
 .flame{text-align:center;margin:6px 0}.flame b{font-size:38px;display:block}.flame span{font-size:18px;font-weight:800}
 .vs{display:block;text-align:center;text-decoration:underline;margin:8px 0;cursor:pointer;font-weight:700}
+.rt.empty{background:#ffffff14;box-shadow:none;pointer-events:none}
 </style>
 </head>
 <body>
@@ -445,7 +446,7 @@ function renderGame(){
   pop=`<div class="zoom" style="${pos}" onclick="zoomW=-1;renderGame()"><div class="zt">${w.dir==="a"?"→":"↓"} ${w.text.startsWith("E:")?'<span class="zem">'+w.text.slice(2)+"</span> Picture clue":esc(w.long||w.text)}</div><div class="zp">${pat} <span>· ${w.ans.length} letters</span></div></div>`;
  }
  const used=usedRack();
- const rack=g.rack.map((ch,k)=>`<div class="rt ${used.has(k)?"used":""} ${sel===k?"sel":""}" data-k="${k}"><b>${ch.toUpperCase()}</b></div>`).join("");
+ const rack=g.rack.map((ch,k)=>`<div class="rt ${used.has(k)?"used":""} ${sel===k?"sel":""}" data-k="${k}"><b>${ch.toUpperCase()}</b></div>`).join("")+"<div class=\"rt empty\"></div>".repeat(Math.max(0,5-g.rack.length));
  let s1,cl="soft",s2=g.msg2||"";
  const bt=bannerText();
  if(g.busy){s1="🤖 AI is thinking…"}
@@ -542,7 +543,7 @@ function submit(){
  goalAdd("words",res.comp.length);for(const w of res.comp){G.wordsDone++;if(w.ans.length>(G.longest||"").length)G.longest=w.ans}
  if(good.length>=5&&good.length===rs){G.bingos++;goalAdd("bingo")}
  if(res.tot>G.best.s)G.best={w:res.comp.length?res.comp.map(w=>w.ans).join("+"):"",s:res.tot};
- G.rack=sanitize(G.rack.filter((_,k)=>!goodK.has(k)));
+ G.rack=G.rack.filter((_,k)=>!goodK.has(k));
  G.msg2=(good.length?"+"+res.tot+" · "+res.bd.map(b=>b[0]+" +"+b[1]).join(" · "):"")+(bad.length?(good.length?" · ":"")+bad.length+" wrong −"+pen:"");
  toast((good.length?"+"+res.tot:"")+(bad.length?(good.length?"  ":"")+"✗ "+bad.length+" wrong":"")+(good.length>=5?" · ALL 5!":""));
  G.badCells=bad;
