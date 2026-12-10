@@ -1,0 +1,150 @@
+lakers|LA basketball team
+celtics|Boston basketball team
+knicks|New York basketball team
+bulls|Jordan's team
+heat|Miami basketball team
+nets|Brooklyn team
+suns|Phoenix team
+magic|Orlando team
+spurs|San Antonio team
+yankees|Bronx Bombers
+mets|Queens baseball team
+dodgers|Los Angeles baseball team
+cubs|Wrigley Field team
+giants|San Francisco baseball team
+braves|Atlanta baseball team
+astros|Houston baseball team
+cowboys|Dallas football team
+patriots|New England football team
+packers|Green Bay football team
+steelers|Pittsburgh football team
+eagles|Philadelphia football team
+jets|New York football team
+bills|Buffalo football team
+chiefs|Mahomes' team
+rams|LA football team
+bears|Chicago football team
+saints|New Orleans football team
+raiders|Las Vegas football team
+broncos|Denver football team
+texans|Houston football team
+colts|Indianapolis football team
+lions|Detroit football team
+ravens|Baltimore football team
+arsenal|North London club
+chelsea|Stamford Bridge club
+everton|Goodison Park club
+liverpool|Anfield club
+barca|Camp Nou club
+madrid|Real ___
+juventus|Turin club
+ajax|Amsterdam club
+inter|Milan club
+lazio|Roman club
+roma|Rome club
+bayern|Munich club
+jordan|Air Michael
+lebron|King James
+curry|Stephen of the Warriors
+kobe|Bryant
+shaq|O'Neal
+messi|Argentine star
+ronaldo|Portuguese star
+pele|Brazilian legend
+maradona|Hand of God player
+neymar|Brazilian forward
+mbappe|French striker
+brady|Tom of seven Super Bowls
+manning|Peyton or Eli
+ruth|Babe of baseball
+ali|The Greatest boxer
+tyson|Mike, Iron boxer
+federer|Swiss tennis ace
+nadal|Clay-court king
+serena|Williams of tennis
+venus|Serena's sister
+woods|Tiger
+bolt|Usain, fastest man
+phelps|Michael, swimmer
+biles|Simone, gymnast
+ohtani|Shohei, two-way star
+gretzky|The Great One
+jeter|Derek of the Yankees
+goal|Soccer score
+score|Points total
+match|Tennis contest
+team|Squad
+coach|Sideline boss
+referee|Game official
+umpire|Baseball official
+foul|Rule violation
+penalty|Spot kick
+offside|Soccer infringement
+dunk|Slam
+layup|Close-range basketball shot
+rebound|Missed-shot grab
+assist|Setup pass
+serve|Tennis start
+ace|Unreturned serve
+deuce|40-all in tennis
+love|Zero in tennis
+court|Tennis or basketball surface
+pitch|Soccer field
+rink|Ice hockey arena
+track|Running oval
+golf|Fairway game
+tennis|Racquet sport
+rugby|Scrum sport
+cricket|Wicket sport
+hockey|Puck sport
+boxing|Ring sport
+soccer|World's most popular sport
+baseball|Diamond game
+football|Gridiron game
+birdie|One under par
+bogey|One over par
+eagle|Two under par
+par|Golf standard
+putt|Green stroke
+tee|Golf peg
+caddie|Golfer's bag carrier
+wicket|Cricket target
+scrum|Rugby formation
+try|Rugby score
+relay|Baton race
+marathon|26.2-mile race
+sprint|Short fast race
+hurdle|Track barrier
+javelin|Thrown spear
+discus|Thrown disc
+medal|Podium prize
+gold|Top podium
+silver|Second place prize
+bronze|Third place prize
+olympic|___ Games
+trophy|Winner's cup
+league|Group of teams
+playoff|Post-season game
+draft|Rookie selection
+rookie|First-year player
+tackle|Bring down a runner
+punt|Football kick
+fumble|Drop the ball
+touchdown|Six-point play
+inning|Baseball period
+homer|Home run
+strike|Pitch miss
+bunt|Soft bat tap
+steal|Take a base
+slam|Grand ___
+skate|Glide on ice
+luge|Sliding Winter sport
+curling|Stones and brooms sport
+polo|Sport on horseback
+judo|Gentle-way martial art
+karate|Empty-hand martial art
+fencing|Sword sport
+rowing|Oar sport
+diving|Pool platform sport
+surf|Ride waves
+swim|Pool activity

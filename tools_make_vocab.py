@@ -42,13 +42,13 @@ for p in POS:
 def pn(c):return 'a' if c=='s' else c
 # ---- theme closures
 ROOTS={
- 'food':'food beverage dish fruit vegetable meat dessert condiment pasta bread cheese spice herb nut drink sauce cereal seafood',
- 'sports':'sport athlete athletic_game ball_game racket_game court_game team_sport track_and_field gymnastics wrestling swimming',
- 'music':'music musical_instrument musician singer musical_composition musical_notation song genre_of_music',
+ 'food':'chef cook food beverage dish fruit vegetable meat dessert condiment pasta bread cheese spice herb nut drink sauce cereal seafood',
+ 'sports':'baseball_player basketball_player golfer tennis_player boxer runner swimmer skier footballer soccer_player sport athlete athletic_game ball_game racket_game court_game team_sport track_and_field gymnastics wrestling swimming',
+ 'music':'composer conductor pianist guitarist songwriter rock_group musician music musical_instrument musician singer musical_composition musical_notation song genre_of_music',
  'places':'city country geographical_area geological_formation body_of_water land continent island mountain river sea lake',
- 'science':'chemical_element molecule subatomic_particle planet mineral gas bacteria virus',
- 'history':'ruler monarch warrior fortification weapon armor war battle empire dynasty army soldier',
- 'movies':'movie actor filmmaker theater show','tv':'television television_program broadcast network',
+ 'science':'physicist chemist biologist mathematician astronomer naturalist inventor astronaut chemical_element molecule subatomic_particle planet mineral gas bacteria virus',
+ 'history':'president general explorer revolutionary emperor philosopher pharaoh ruler monarch warrior fortification weapon armor war battle empire dynasty army soldier',
+ 'movies':'movie actor actress film_director comedian filmmaker theater show','tv':'television_host newscaster comedian television television_program broadcast network',
 }
 KEY={
  'movies':'film movie cinema actor actress theater theatre hollywood screenplay filmmaker',
@@ -186,7 +186,32 @@ def build():
     for n in FLAG:
         if 3<=len(n)<=9:rows[n+'@places']=['E:'+names[n]]
     return rows
+
+def proper_rows(rows):
+    n=0
+    for th,keys in closure.items():
+        for k in keys:
+            ws,gloss,ptr=syn[k]
+            g=re.sub(r'\([^)]*\)','',gloss.split(';')[0]).strip().strip('"').strip()
+            g=re.sub(r'\s+',' ',g)
+            if len(g)<6:continue
+            for w in ws:
+                lem=w.lower()
+                if not (3<=len(lem)<=9 and lem.isalpha()) or lem in BLOCK:continue
+                key=lem+'@'+th
+                if key in rows:continue
+                if zf(lem,'en')<1.8 and not (w[0].isupper() and zf(lem,'en')>=1.0):continue
+                if any(bad(lem,x) for x in re.findall(r'[a-z]+',g.lower()) if len(x)>=4):continue
+                c=tidy(g).replace('~',' ').replace(';',',')
+                if len(c)>38:
+                    m=CLAUSE.search(c,10)
+                    if not m or m.start()>38:continue
+                    c=c[:m.start()].strip().rstrip(',;:')
+                if len(c)<6:continue
+                rows[key]=[c];n+=1
+    print('proper',n)
 rows=build()
+proper_rows(rows)
 def weakclue(lem):
     pp=index[lem];pos,(tag,offs)=max(pp.items(),key=lambda kv:kv[1][0])
     for off in offs[:3]:

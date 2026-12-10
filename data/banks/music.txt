@@ -1,0 +1,221 @@
+queen|Bohemian Rhapsody band
+abba|Dancing Queen group
+rush|Canadian prog-rock trio
+kiss|Face-painted rock band
+yes|Roundabout prog band
+toto|Africa band
+wham|Last Christmas duo
+blur|Parklife Britpop band
+oasis|Wonderwall band
+eagles|Hotel California band
+boston|More Than a Feeling band
+chicago|Brassy rock band
+journey|Don't Stop Believin' band
+styx|Mr. Roboto band
+heart|Barracuda band
+cream|Clapton's 60s trio
+genesis|Early Phil Collins band
+beatles|Fab Four
+nirvana|Smells Like Teen Spirit band
+slayer|Thrash metal band
+muse|Uprising band
+pulp|Common People band
+suede|Britpop band
+madness|Our House ska band
+blondie|Heart of Glass band
+devo|Whip It band
+rem|Losing My Religion band
+pixies|Where Is My Mind? band
+bjork|Icelandic singer
+sting|Police frontman
+bono|U2 frontman
+prince|Purple Rain singer
+madonna|Material Girl
+adele|Hello singer
+drake|Hotline Bling rapper
+eminem|Slim Shady rapper
+beyonce|Lemonade singer
+rihanna|Umbrella singer
+shakira|Hips Don't Lie singer
+elvis|The King of rock
+cher|Believe singer
+lizzo|Truth Hurts singer
+sia|Chandelier singer
+pink|Get the Party Started singer
+usher|Yeah! singer
+seal|Kiss from a Rose singer
+enya|Orinoco Flow singer
+lorde|Royals singer
+bieber|Justin of Baby
+moby|Play electronica artist
+sade|Smooth Operator singer
+mika|Grace Kelly singer
+ozzy|Prince of Darkness
+slash|Guns N' Roses guitarist
+nas|Illmatic rapper
+kanye|Yeezy rapper
+dido|Thank You singer
+beck|Loser singer
+joplin|Janis, Piece of My Heart
+dylan|Blowin' in the Wind singer
+bowie|Ziggy Stardust singer
+lennon|Imagine songwriter
+marley|Reggae legend Bob
+cash|Johnny, Man in Black
+mercury|Freddie of Queen
+jagger|Mick of the Stones
+hendrix|Jimi, guitar god
+presley|Elvis's surname
+sinatra|Ol' Blue Eyes
+carey|Mariah of All I Want
+houston|Whitney of I Will Always Love You
+swift|Taylor of the Eras Tour
+styles|Harry of One Direction
+mars|Bruno of Uptown Funk
+weeknd|Blinding Lights singer
+ocean|Frank of Blonde
+legend|John, All of Me
+grande|Ariana
+gaga|Lady ___
+perry|Katy
+ross|Diana of the Supremes
+franklin|Aretha, Queen of Soul
+turner|Tina
+john|Elton
+joel|Billy, Piano Man
+simon|Paul of Graceland
+young|Neil, Harvest singer
+waits|Tom, gravelly singer
+denver|John, Take Me Home singer
+domino|Fats, Blueberry Hill singer
+imagine|Lennon solo anthem
+yesterday|Beatles ballad
+thriller|Jackson's zombie hit
+hello|Adele hit
+royals|Lorde hit
+roar|Katy Perry anthem
+firework|Katy Perry hit
+hurt|Johnny Cash cover
+vogue|Madonna dance hit
+toxic|Britney hit
+halo|Beyonce hit
+zombie|Cranberries hit
+creep|Radiohead hit
+angie|Rolling Stones ballad
+layla|Clapton classic
+africa|Toto hit
+jump|Van Halen hit
+faith|George Michael hit
+believe|Cher dance hit
+sorry|Bieber hit
+havana|Camila Cabello hit
+closer|Chainsmokers hit
+umbrella|Rihanna hit
+pokerface|Lady Gaga hit
+dynamite|BTS hit
+butter|BTS hit
+happy|Pharrell hit
+perfect|Ed Sheeran ballad
+thunder|Imagine Dragons hit
+wannabe|Spice Girls hit
+genie|Genie in a Bottle singer's song
+abbeyroad|Beatles album with a crosswalk
+nevermind|Nirvana album
+rumours|Fleetwood Mac album
+bad|Michael Jackson album
+lemonade|Beyonce album
+folklore|Taylor Swift album
+evermore|Taylor Swift album
+midnights|Taylor Swift album
+revolver|Beatles album
+tommy|The Who rock opera
+tempo|Speed of music
+chord|Notes played together
+scale|Do-re-mi sequence
+melody|Tune
+rhythm|Beat pattern
+lyric|Song word
+lyrics|Words of a song
+encore|Extra song demanded
+guitar|Six-string instrument
+piano|Eighty-eight keys
+drums|Percussion kit
+bass|Low-pitched guitar
+violin|Bowed string instrument
+cello|Large bowed instrument
+flute|Woodwind you blow across
+oboe|Double-reed woodwind
+harp|Plucked string instrument
+tuba|Big brass horn
+banjo|Bluegrass string instrument
+sitar|Indian string instrument
+synth|Electronic keyboard
+riff|Repeated guitar phrase
+solo|One-performer piece
+duet|Song for two
+trio|Group of three
+opera|Sung drama
+jazz|Miles Davis genre
+blues|B.B. King genre
+rock|Genre with loud guitars
+pop|Chart-friendly genre
+rap|Spoken-rhythm genre
+soul|Motown genre
+funk|James Brown genre
+disco|Saturday Night Fever genre
+punk|Ramones genre
+metal|Heavy ___
+folk|Acoustic storytelling genre
+reggae|Marley's genre
+techno|Electronic dance genre
+house|Electronic club genre
+emo|Angsty rock genre
+grunge|Seattle rock genre
+gospel|Church choir genre
+opus|Musical work
+aria|Opera solo
+choir|Group of singers
+band|Group of musicians
+tour|Concert circuit
+gig|Live show
+album|LP collection of songs
+single|One-song release
+remix|Reworked track
+beat|Rhythm unit
+hook|Catchy part of a song
+verse|Part before the chorus
+chorus|Repeated song section
+bridge|Contrasting song section
+octave|Eight notes apart
+major|Happy-sounding key
+minor|Sad-sounding key
+sharp|Raised a semitone
+flat|Lowered a semitone
+note|Musical symbol
+staff|Five-line music grid
+clef|Treble or bass symbol
+rest|Silent musical pause
+alto|Low female voice
+tenor|High male voice
+soprano|Highest voice
+baritone|Mid-low male voice
+mic|Singer's pickup
+amp|Guitar's volume booster
+vinyl|Record material
+dj|Turntable spinner
+grammy|Music award
+mtv|Music video channel
+lyre|Ancient harp-like instrument
+ukulele|Hawaiian four-string
+maracas|Shaken Latin percussion
+bongo|Hand drum
+conga|Tall Latin drum
+cymbal|Crash maker
+gong|Big struck disc
+kazoo|Humming toy instrument
+fiddle|Country violin
+accordion|Squeezebox
+trumpet|Brass instrument with valves
+trombone|Brass slide instrument
+clarinet|Single-reed woodwind
+bagpipes|Scottish wind instrument

@@ -1,0 +1,93 @@
+friends|Central Perk sitcom
+seinfeld|Show about nothing
+frasier|Seattle radio psychiatrist sitcom
+cheers|Boston bar sitcom
+lost|Island mystery series
+house|Dr. Gregory's medical show
+monk|OCD detective series
+dexter|Serial killer drama
+glee|Show-choir series
+ozark|Netflix money-laundering drama
+narcos|Pablo Escobar series
+bluey|Aussie cartoon dog
+simpsons|Springfield family
+futurama|Fry's animated future
+archer|Spy cartoon
+rick|Morty's grandpa
+morty|Rick's grandson
+homer|Duff Beer fan
+bart|Eat my shorts boy
+lisa|Saxophone-playing Simpson
+marge|Blue-haired Simpson
+elmo|Sesame Street red monster
+kermit|Muppet frog
+oprah|Talk show queen
+conan|Late-night host O'Brien
+colbert|Late Show host Stephen
+fallon|Tonight Show host Jimmy
+kimmel|Late-night host Jimmy
+trebek|Jeopardy! host Alex
+jeopardy|Quiz show with answers as questions
+survivor|Reality show with tribes
+idol|American ___
+voice|Singing show with spinning chairs
+dallas|Ewing family soap
+mash|Korean War sitcom
+lucy|I Love ___
+emmy|TV award
+sitcom|Situation comedy
+pilot|First episode
+finale|Last episode
+rerun|Repeat airing
+spinoff|Show derived from another
+episode|One show installment
+season|Run of episodes
+series|Show with many episodes
+sketch|Short comic scene
+anchor|News reader
+remote|Channel changer
+cable|Pay TV provider
+binge|Watch many episodes at once
+streaming|Watching via internet
+netflix|Stranger Things platform
+hulu|Streaming service
+hbo|Home of Succession
+bbc|British broadcaster
+cnn|News network
+espn|Sports network
+nbc|Peacock network
+abc|Alphabet network
+cbs|Eye network
+fox|Network with The Simpsons
+wednesday|Addams Family Netflix show
+sherlock|Cumberbatch detective show
+poirot|Belgian TV detective
+thrones|Game of ___
+westworld|HBO android park drama
+euphoria|Zendaya HBO teen drama
+fleabag|Waller-Bridge dark comedy
+lasso|Ted of Apple TV
+bones|Forensic anthropologist drama
+castle|Writer-turned-detective show
+psych|Fake psychic detective show
+scrubs|Hospital sitcom
+veep|Political sitcom
+heroes|Superpower ensemble drama
+angel|Buffy spinoff
+buffy|Vampire slayer
+alf|Alien sitcom puppet
+ellen|DeGeneres talk show
+regis|Philbin of Live!
+oprah|Winfrey, daytime host
+tonight|___ Show
+news|Anchor's report
+weather|Forecast segment
+reality|Unscripted genre
+quiz|Question show
+soap|Daytime drama
+cartoon|Animated show
+rating|Viewership measure
+laugh|___ track on a sitcom
+primetime|Evening viewing hours
+sesame|___ Street
+muppets|Kermit and friends

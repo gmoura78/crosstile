@@ -1,0 +1,115 @@
+atom|Smallest element unit
+cell|Basic unit of life
+gene|DNA segment
+dna|Double helix molecule
+rna|Messenger molecule
+virus|Tiny infectious agent
+proton|Positive particle
+neutron|Neutral particle
+electron|Negative particle
+photon|Light particle
+quark|Proton building block
+ion|Charged atom
+molecule|Bonded atoms
+element|Periodic table entry
+isotope|Atom variant
+carbon|Diamond element
+oxygen|Breathable element
+helium|Balloon gas
+neon|Glowing sign gas
+argon|Noble gas
+xenon|Noble gas
+radon|Radioactive gas
+iron|Fe element
+zinc|Zn element
+gold|Au element
+lead|Pb element
+tin|Sn element
+silver|Ag element
+sodium|Na element
+copper|Cu element
+boron|B element
+iodine|I element
+lithium|Battery metal
+mercury|Liquid metal
+calcium|Bone mineral
+planet|Orbiting world
+mars|Red Planet
+venus|Hottest planet
+saturn|Ringed planet
+jupiter|Largest planet
+uranus|Tilted ice giant
+neptune|Farthest planet
+pluto|Former planet
+comet|Icy visitor with a tail
+meteor|Shooting star
+asteroid|Space rock
+galaxy|Milky Way, e.g.
+nebula|Gas and dust cloud
+quasar|Bright galaxy core
+pulsar|Spinning neutron star
+orbit|Path around a star
+gravity|Force that pulls down
+energy|Capacity to do work
+force|Push or pull
+mass|Amount of matter
+speed|Distance over time
+light|Fastest thing
+sound|Vibration heard
+wave|Energy carrier
+laser|Focused light beam
+magnet|Attracts iron
+plasma|Fourth state of matter
+solid|State with fixed shape
+liquid|Flowing state
+gas|Expanding state
+acid|Sour chemical
+base|Alkaline chemical
+salt|NaCl
+fossil|Ancient remains
+erosion|Wearing away
+magma|Molten rock below
+lava|Molten rock above
+quake|Ground shaker
+volcano|Erupting mountain
+tsunami|Giant sea wave
+cyclone|Spiraling storm
+darwin|Origin of Species author
+einstein|Relativity physicist
+curie|Radioactivity pioneer
+galileo|Telescope pioneer
+kepler|Planetary motion astronomer
+hubble|Space telescope
+nobel|Prize for science
+lab|Experiment room
+beaker|Lab glass
+flask|Lab bottle
+pipette|Dropper in a lab
+telescope|Star gazer's tool
+neuron|Nerve cell
+enzyme|Biological catalyst
+protein|Muscle builder
+tissue|Group of cells
+organ|Heart or liver
+bone|Skeleton part
+heart|Pumping organ
+lung|Breathing organ
+brain|Thinking organ
+liver|Detox organ
+kidney|Filtering organ
+femur|Thigh bone
+tibia|Shin bone
+spine|Backbone
+skull|Head bone
+rib|Chest bone
+vein|Blood vessel to the heart
+artery|Blood vessel from the heart
+insect|Six-legged creature
+mammal|Warm-blooded animal
+reptile|Cold-blooded scaly animal
+amphibian|Frog or newt
+physics|Study of matter and energy
+biology|Study of life
+chemistry|Study of substances
+geology|Study of rocks
+robot|Programmable machine

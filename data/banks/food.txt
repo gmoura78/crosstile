@@ -1,0 +1,133 @@
+pasta|Italian staple
+sushi|Rice and raw fish
+taco|Folded tortilla
+burrito|Rolled tortilla
+nachos|Chips with cheese
+salsa|Chip dip
+guacamole|Avocado dip
+hummus|Chickpea dip
+falafel|Fried chickpea ball
+kebab|Skewered meat
+curry|Spicy stew
+ramen|Noodle soup
+tofu|Soy curd
+miso|Fermented soybean paste
+wasabi|Sushi heat
+bagel|Ring-shaped bread
+muffin|Cupcake-like breakfast treat
+donut|Ring with a hole
+waffle|Gridded breakfast
+pancake|Flapjack
+crepe|Thin French pancake
+toast|Browned bread
+cereal|Breakfast bowl
+oats|Porridge grain
+honey|Bee product
+jam|Fruit spread
+butter|Churned spread
+cheese|Cheddar or brie
+cheddar|Orange cheese
+brie|Soft French cheese
+feta|Greek cheese
+gouda|Dutch cheese
+parmesan|Hard Italian cheese
+yogurt|Cultured dairy
+cream|Whipped topping
+milk|Dairy drink
+egg|Omelet ingredient
+bacon|Breakfast strips
+ham|Cured pork
+steak|Grilled beef cut
+burger|Patty on a bun
+hotdog|Frank in a bun
+fries|Chip shop side
+chips|Crisps
+salad|Leafy dish
+soup|Bowl of broth
+stew|Slow-cooked dish
+pie|Crusty dessert
+cake|Birthday dessert
+cookie|Baked sweet
+brownie|Chocolate square
+pudding|Spoonable dessert
+custard|Egg dessert sauce
+gelato|Italian ice cream
+sorbet|Fruity frozen dessert
+candy|Sweet treat
+fudge|Rich chocolate sweet
+mint|Fresh herb
+basil|Pesto herb
+thyme|Herb for roasts
+sage|Herb of stuffing
+dill|Pickle herb
+oregano|Pizza herb
+garlic|Pungent bulb
+onion|Tear-inducing bulb
+ginger|Spicy root
+pepper|Table spice
+paprika|Red spice
+cumin|Curry spice
+saffron|Costly yellow spice
+vanilla|Ice cream flavor
+cinnamon|Bark spice
+nutmeg|Eggnog spice
+clove|Garlic segment
+apple|Orchard fruit
+banana|Yellow fruit
+grape|Wine fruit
+lemon|Sour citrus
+lime|Green citrus
+mango|Tropical fruit
+melon|Summer fruit
+peach|Fuzzy fruit
+pear|Bell-shaped fruit
+plum|Prune source
+cherry|Pie topper
+berry|Small fruit
+olive|Martini garnish
+tomato|Red fruit often called a vegetable
+potato|Spud
+carrot|Orange root
+celery|Crunchy stalk
+lettuce|Salad green
+spinach|Popeye's food
+broccoli|Green florets
+cabbage|Coleslaw base
+pumpkin|Pie squash
+corn|Cob veggie
+bean|Chili legume
+pea|Pod pellet
+rice|Paella grain
+wheat|Bread grain
+tea|Brewed leaf drink
+coffee|Morning brew
+latte|Milky espresso
+mocha|Chocolatey coffee
+cocoa|Hot chocolate base
+juice|Squeezed drink
+soda|Fizzy drink
+wine|Fermented grape drink
+beer|Hoppy brew
+chef|Kitchen boss
+menu|Restaurant list
+recipe|Cooking instructions
+oven|Baking appliance
+whisk|Beating tool
+ladle|Soup scoop
+wok|Stir-fry pan
+grill|Barbecue surface
+bake|Cook in an oven
+fry|Cook in oil
+boil|Cook in water
+roast|Oven-cook meat
+saute|Cook quickly in a pan
+brunch|Late breakfast meal
+dinner|Evening meal
+snack|Light bite
+feast|Large meal
+tapas|Spanish small plates
+bistro|Small restaurant
+pizza|Pepperoni pie
+lasagna|Layered pasta bake
+risotto|Creamy Italian rice
+omelet|Folded egg dish

@@ -155,6 +155,8 @@ for(const row of VOCAB_STR.split(";")){
  if(j<0){const e=ent(key);e.v=vs;e.tier=tr;if(wk)e.weak=true}else ent(key.slice(0,j)).th[key.slice(j+1)]=vs;
 }
 function parseBank(s,t){for(const p of s.split(";")){const[a,c]=p.split("|");const e=ent(a.trim());e.hand=true;if(t==="gen")e.v=[c.trim()].concat(e.v);else{e.th[t]=[c.trim()].concat(e.th[t]||[])}}}
+const EXTRA=__EXTRA__;
+TKEYS.forEach(k=>THEMES[k].bank+=(THEMES[k].bank?";":"")+(EXTRA[k]||""));
 TKEYS.forEach(k=>parseBank(THEMES[k].bank,k));parseBank(GENERAL,"gen");parseBank(GENERAL2,"gen");parseBank(GENERAL3,"gen");
 const ENT=[...ALLE.values()].filter(e=>/^[a-z]{2,9}$/.test(e.a));
 const WEAKSET=new Set(ENT.filter(e=>e.weak).map(e=>e.a));
@@ -174,13 +176,13 @@ function slotsOf(L){
  for(let c=0;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line))if(run.length>=2&&run[0]>=C)slots.push({cells:run,dir:"d",clueCell:run[0]-C})}
  return slots;
 }
-let TCL=[26,30],TWO=4;
+let TCL=[26,30],TWO=4,MAXA=7,MAXD=9,TRATE=.28,TIT=3000,TACC=.03;
 function analyze(L){
  const okH=new Uint8Array(NC),okV=new Uint8Array(NC);let cst=0,twos=0,longs=0;
  for(let r=1;r<R;r++){const line=[];for(let c=0;c<C;c++)line.push(r*C+c);for(const run of runsOf(L,line)){
-  if(run.length>=2){if(run.length===2)twos++;if(run.length>=8)cst+=9;run.forEach(i=>okH[i]=1)}}}
+  if(run.length>=2){if(run.length===2)twos++;if(r>1&&run.length>MAXA)cst+=3*(run.length-MAXA);run.forEach(i=>okH[i]=1)}}}
  for(let c=1;c<C;c++){const line=[];for(let r=0;r<R;r++)line.push(r*C+c);for(const run of runsOf(L,line)){
-  if(run.length>=2){if(run.length===2)twos++;run.forEach(i=>okV[i]=1)}}}
+  if(run.length>=2){if(run.length===2)twos++;if(c>1&&run.length>MAXD)cst+=3*(run.length-MAXD);run.forEach(i=>okV[i]=1)}}}
  let dead=0,clues=0;
  for(let i=1;i<NC;i++){
   const r=Math.floor(i/C),c=i%C;
@@ -193,18 +195,18 @@ function analyze(L){
 function template(){
  for(let t=0;t<200;t++){
   const L=new Uint8Array(NC);
-  for(let r=1;r<R;r++)for(let c=1;c<C;c++)L[r*C+c]=rnd()<0.28?0:1;
+  for(let r=1;r<R;r++)for(let c=1;c<C;c++)L[r*C+c]=rnd()<TRATE?0:1;
   let cur=analyze(L);
-  for(let it=0;it<3000&&cur>0;it++){
+  for(let it=0;it<TIT&&cur>0;it++){
    const r=1+Math.floor(rnd()*(R-1)),c=1+Math.floor(rnd()*(C-1)),i=r*C+c;
    L[i]^=1;const n=analyze(L);
-   if(n<=cur||rnd()<0.03)cur=n;else L[i]^=1;
+   if(n<=cur||rnd()<TACC)cur=n;else L[i]^=1;
   }
   if(cur===0)return L;
  }
  return null;
 }
-let DLV="medium";
+let TWN=[40,3],DLV="medium",THEMEFIRST=false;
 function tierOf(w){const e=ALLE.get(w);return e.hand?0:(e.tier==null?1:e.tier)}
 function orderCands(a){
  const t=[[],[],[]];for(const x of a)t[tierOf(x)].push(x);
@@ -238,7 +240,8 @@ function solveGrid(L,themeWords,budget,tset,pool){
  function rec(){
   if(++calls>budget)return false;
   let bi=-1,bn=1e9;
-  for(let i=0;i<slots.length;i++){const s=slots[i];if(s.word)continue;if(s.cand.length<bn){bn=s.cand.length;bi=i}}
+  for(let i=0;i<slots.length;i++){const s=slots[i];if(s.word)continue;let key=s.cand.length;if(THEMEFIRST&&key>0&&s.cand[0]&&tset.has(s.cand[0]))key-=1000;if(key<bn){bn=key;bi=i}}
+  if(bi>=0&&bn<0)bn=slots[bi].cand.length;
   if(bi<0)return true;if(bn===0)return false;
   for(const w of slots[bi].cand.slice(0,25)){
    const u=apply(bi,w);
@@ -249,15 +252,52 @@ function solveGrid(L,themeWords,budget,tset,pool){
  }
  return rec()?{grid,slots}:null;
 }
-const TPL=["00000000011111110111111101101111011001110111100001110111011101110110111101110111", "00000000011111110111111101101111011010000111011101110111011101110111101101110111", "00000000011111110111111101101111011101110111100001100111011101110111011101110111", "00000000011111110111111101101111011101110111100001110111011001110111011101110111", "00000000011111110111111101101111011110000111011101100111011101110111011101110111", "00000000011111110111111101110111011000110111110101111010011101110111011101110111", "00000000011111110111111101110111011001110111001101111000011111110110111101110111", "00000000011111110111111101110111011011100110100101110111011101110111011101110111", "00000000011111110111111101110111011011100111100101100111011101110111011101110111", "00000000011111110111111101110111011101100110011101111001011101110111011101101111", "00000000011111110111111101110111011101110111100101110110011001110111011101110111", "00000000011111110111111101110111011110000110011101110111011101110110111101110111", "00000000011111110111111101110111011110000110011101110111011101110111011101101111", "00000000011111110111111101110111011110010110011001110111011101110111011101101111", "00000000011111110111111101110111011110010110011101110110011101110111011101101111", "00000000011111110111111101111001011101110110011101111100011101110111011101110111", "00000000011111110111111101111010011001110111011101111100011101110111011101110111", "00000000011111110111111101111011011001110111011101111000011101110111011101110111", "00000000011111110111111101111011011001110111100001110111011101110110111101110111", "00000000011111110111111101111011011010110111011101111000011101110111011101110111", "00000000011111110111111101111011011101100111100101100111011101110111011101110111", "00000000011111110111111101111011011110000111011101100111011101110111101101110111", "00000000011111110111111101111101011001110111011101111000011101110111011101101111", "00000000011111110111111101111110011001110111011101111001011101100111011101110111"];
+function improve(slots,grid,tset,pool,ms){
+ const used=new Set(slots.map(s=>s.word)),through=Array.from({length:NC},()=>[]);
+ slots.forEach((s,si)=>s.cells.forEach(c=>through[c].push(si)));
+ const t0=Date.now();let acc=0;
+ while(Date.now()-t0<ms){
+  const non=slots.map((s,i)=>i).filter(i=>!tset.has(slots[i].word));if(!non.length)break;
+  const i0=non[Math.floor(rnd()*non.length)];
+  const nb=new Set();slots[i0].cells.forEach(c=>through[c].forEach(j=>{if(j!==i0)nb.add(j)}));
+  const S=[i0].concat(shuffle([...nb]).slice(0,2+Math.floor(rnd()*4))),inS=new Set(S);
+  const g2=grid.slice();
+  for(const si of S)for(const c of slots[si].cells)if(through[c].every(j=>inS.has(j)))g2[c]="";
+  const old=S.map(si=>slots[si].word),oldT=old.filter(w=>tset.has(w)).length;
+  old.forEach(w=>used.delete(w));
+  const asg={};let nodes=0,found=null;
+  const cands=si=>{const sl=slots[si],P=pool[sl.cells.length]||[];const out=[];for(const w of P){if(used.has(w))continue;let ok=true;for(let k=0;k<w.length;k++){const g=g2[sl.cells[k]];if(g&&g!==w[k]){ok=false;break}}if(ok)out.push(w)}
+   const th=out.filter(w=>tset.has(w));return shuffle(th).concat(shuffle(out.filter(w=>!tset.has(w))).slice(0,20))};
+  const rec=()=>{
+   if(++nodes>200)return;
+   const left=S.filter(si=>!asg[si]);
+   if(!left.length){const tc=S.filter(si=>tset.has(asg[si])).length;if(tc>oldT){found={...asg}}return}
+   let bi=-1,bc=null;for(const si of left){const c=cands(si);if(bc===null||c.length<bc.length){bc=c;bi=si}}
+   for(const w of bc.slice(0,8)){
+    const sl=slots[bi],save=sl.cells.map(c=>g2[c]);
+    asg[bi]=w;used.add(w);sl.cells.forEach((c,k)=>g2[c]=w[k]);
+    rec();
+    used.delete(w);delete asg[bi];sl.cells.forEach((c,k)=>g2[c]=save[k]);
+    if(found||nodes>200)return;
+   }
+  };
+  rec();
+  if(found){for(const si of S){slots[si].word=found[si];used.add(found[si]);slots[si].cells.forEach((c,k)=>grid[c]=found[si][k])}acc++}
+  else old.forEach(w=>used.add(w));
+ }
+ return acc}
+const TPL=["00000000011111110111111101101111011001110111100001110111011101110110111101110111", "00000000011111110111111101101111011101110111100001100111011101110111011101110111", "00000000011111110111111101101111011101110111100001110111011001110111011101110111", "00000000011111110111111101101111011110000111011101100111011101110111011101110111", "00000000011111110111111101110111011011100110100101110111011101110111011101110111", "00000000011111110111111101110111011011100111100101100111011101110111011101110111", "00000000011111110111111101110111011110000110011101110111011101110110111101110111", "00000000011111110111111101110111011110000110011101110111011101110111011101101111", "00000000011111110111111101110111011110010110011001110111011101110111011101101111", "00000000011111110111111101110111011110010110011101110110011101110111011101101111", "00000000011111110111111101111011011010110111011101111000011101110111011101110111"];
 function genPuzzle(theme,diff){
  DLV=diff||"medium";
- const pool0=poolFor(theme);
- const keep=w=>{const t=tierOf(w),n=w.length;return DLV==="hard"?(t>=1||n<=3):DLV==="genius"?(n<=3||t>=1):true};
- const poolF={};for(const n in pool0)poolF[n]=pool0[n].filter(keep);
  const tws=shuffle(ENT.filter(e=>e.th[theme]&&e.th[theme].length&&e.a.length>=3).map(e=>e.a)),tset=new Set(tws);
+ const pool0=poolFor(theme);
+ const poor=w=>{const e=ALLE.get(w);if(e.hand)return false;const v=e.v;return !v.some(x=>!x.includes("___")&&!x.startsWith("E:"))&&!v.some(x=>x.startsWith("E:"))};
+ const keep=w=>{if(tset.has(w))return true;if(poor(w))return false;const t=tierOf(w),n=w.length;return DLV==="hard"?(t>=1||n<=3):DLV==="genius"?(n<=3||t>=1):true};
+ const poolF={};for(const n in pool0)poolF[n]=pool0[n].filter(keep);
+ const t0=Date.now();let best=null,found=0;
  for(let att=0;att<300;att++){
-  const tw=tws.slice(0,att<8?3:0);
+  if(best&&(found>=12||att>=45))break;
+  const tw=att<TWN[0]?tws.slice(0,TWN[1]):[];
   const L=att<60?Uint8Array.from(TPL[Math.floor(rnd()*TPL.length)],Number):template();if(!L)continue;
   for(let k=0;k<(att<60?6:14);k++){
    const res=solveGrid(L,tw,500,tset,att<40?poolF:pool0);
@@ -266,20 +306,22 @@ function genPuzzle(theme,diff){
     res.grid.forEach((x,i)=>{if(L[i])ch[i]=x});
     for(const sl of res.slots){
      const e=ALLE.get(sl.word),vs=(e.th[theme]&&e.th[theme].length)?e.th[theme]:e.v;
-     const ei=vs.findIndex(x=>x.startsWith("E:")),plain=vs.filter(x=>!x.startsWith("E:"));
+     const isTh=!!(e.th[theme]&&e.th[theme].length);const vs2=isTh?vs:(vs.some(x=>!x.includes("___"))?vs.filter(x=>!x.includes("___")):vs);
+     const ei=vs2.findIndex(x=>x.startsWith("E:")),plain=vs2.filter(x=>!x.startsWith("E:"));
      let text;
-     if(DLV==="easy")text=ei>=0&&rnd()<.8?vs[ei]:vs[0];
-     else if(DLV==="medium")text=ei>=0&&rnd()<.6?vs[ei]:vs[Math.floor(rnd()*vs.length)];
-     else if(DLV==="hard")text=plain.length?plain[Math.floor(rnd()*plain.length)]:vs[0];
-     else text=plain.length?plain[plain.length-1]:vs[0];
+     if(DLV==="easy")text=ei>=0&&rnd()<.8?vs2[ei]:vs2[0];
+     else if(DLV==="medium")text=ei>=0&&rnd()<.6?vs2[ei]:vs2[Math.floor(rnd()*vs2.length)];
+     else if(DLV==="hard")text=plain.length?plain[Math.floor(rnd()*plain.length)]:vs2[0];
+     else text=plain.length?plain[plain.length-1]:vs2[0];
      if(!clue[sl.clueCell])clue[sl.clueCell]=[-1,-1];
      clue[sl.clueCell][sl.dir==="a"?0:1]=words.length;
      words.push({ans:sl.word,text,long:text,dir:sl.dir,cells:sl.cells,theme:!!(e.th[theme]&&e.th[theme].length),clueCell:sl.clueCell,done:false});
     }
-    return{ch,clue,words};
+    const cand={ch,clue,words,tc:words.filter(w=>w.theme).length};found++;if(!best||cand.tc>best.tc)best=cand;if(best.tc>=15)return best;break;
    }
   }
  }
+ if(best)return best;
  throw new Error("puzzle generation failed");
 }
 /* ---------- game state ---------- */
@@ -477,7 +519,7 @@ function renderGame(){
  const T=THEMES[g.theme],title=g.mode==="daily"?"Daily vs AI":"vs AI · "+g.diff;
  $("#app").innerHTML=`<div class="gtop"><button class="x" onclick="leave()">✕</button><div class="ttl">${T.icon} ${title}<small>${T.name} · ${left} letters left</small></div><button class="hp" onclick="showHelp()">?</button></div>
  <div class="scores">${scorebox}</div>
- <div class="ribbon">${esc(puzzleTitle(g))}</div>
+ <div class="ribbon">${esc(puzzleTitle(g))}${g.words.some(w=>w.theme)?" · ★"+g.words.filter(w=>w.theme).length:""}</div>
  <div class="boardwrap"><div class="board" id="board">${cells}${pop}</div></div>
  <div class="status"><div class="s1 ${cl}">${esc(s1||"")}</div><div class="s2">${esc(s2||"")}</div></div>
  <div class="rack" id="rack">${rack}</div>

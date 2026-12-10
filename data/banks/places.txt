@@ -1,0 +1,122 @@
+paris|French capital
+london|Big Ben's city
+tokyo|Japanese capital
+rome|Eternal City
+cairo|Egyptian capital
+delhi|Indian capital region
+lima|Peruvian capital
+oslo|Norwegian capital
+bern|Swiss capital
+kyiv|Ukrainian capital
+seoul|South Korean capital
+dubai|Burj Khalifa city
+miami|Florida beach city
+texas|Lone Star State
+ohio|Buckeye State
+maine|Lobster state
+idaho|Potato state
+utah|Beehive State
+nevada|Silver State
+alaska|Largest US state
+hawaii|Aloha State
+florida|Sunshine State
+peru|Machu Picchu country
+chile|Long South American country
+spain|Country of Madrid
+italy|Boot-shaped country
+india|Taj Mahal country
+china|Great Wall country
+japan|Land of the Rising Sun
+egypt|Pyramids country
+kenya|Safari country in Africa
+ghana|West African country
+nepal|Himalayan country
+cuba|Caribbean island nation
+iran|Persia today
+iraq|Country of Baghdad
+qatar|Gulf emirate
+malta|Mediterranean island nation
+wales|Cardiff's country
+sydney|Opera House city
+venice|City of canals
+athens|Acropolis city
+berlin|German capital
+vienna|Austrian capital
+prague|Czech capital
+madrid|Spanish capital
+lisbon|Portuguese capital
+dublin|Irish capital
+geneva|Swiss lakeside city
+zurich|Swiss banking city
+milan|Italian fashion city
+naples|Pizza's birthplace
+nice|French Riviera city
+lyon|French food capital
+everest|Highest peak
+alps|European mountain range
+andes|South American range
+nile|Longest river
+amazon|Rainforest river
+sahara|Largest hot desert
+gobi|Mongolian desert
+congo|African river
+rhine|German river
+thames|London river
+seine|Paris river
+danube|Vienna river
+tiber|Rome river
+ganges|Holy Indian river
+pacific|Largest ocean
+atlantic|Ocean between continents
+arctic|Polar ocean
+baltic|Northern European sea
+fiji|Pacific island nation
+bali|Indonesian island
+crete|Greek island
+capri|Italian island
+tahiti|French Polynesian island
+java|Indonesian island
+sicily|Italian island
+brazil|Samba country
+canada|Maple Leaf country
+mexico|Aztec country
+france|Eiffel Tower country
+greece|Parthenon country
+turkey|Istanbul's country
+russia|Largest country
+norway|Fjord country
+sweden|Stockholm's country
+poland|Warsaw's country
+panama|Canal country
+tibet|Roof of the World
+yukon|Canadian territory
+nairobi|Kenyan capital
+havana|Cuban capital
+manila|Philippine capital
+hanoi|Vietnamese capital
+bangkok|Thai capital
+beijing|Chinese capital
+moscow|Red Square city
+vegas|Sin City
+boston|Beantown
+dallas|Texan city
+denver|Mile High City
+austin|Texas capital
+chicago|Windy City
+seattle|Space Needle city
+phoenix|Arizona capital
+orlando|Theme park city
+harlem|New York neighborhood
+brooklyn|Borough with a famous bridge
+canyon|Deep gorge
+island|Land in water
+desert|Dry sandy region
+glacier|River of ice
+jungle|Dense tropical forest
+volcano|Fiery mountain
+harbor|Ship shelter
+bridge|River crossing
+plaza|Town square
+museum|Art or history building
+castle|Fortified palace
+tower|Tall structure

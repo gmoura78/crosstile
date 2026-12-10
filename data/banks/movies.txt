@@ -1,0 +1,127 @@
+jaws|Spielberg shark thriller
+alien|Ridley Scott space horror
+titanic|Ship-sinking romance
+avatar|Cameron's blue Na'vi film
+frozen|Disney film with Elsa
+shrek|Green ogre film
+up|Pixar balloon-house film
+cars|Pixar racing film
+coco|Pixar Day of the Dead film
+brave|Pixar film with Merida
+moana|Disney voyager film
+encanto|Disney Madrigal family film
+bambi|Disney fawn
+dumbo|Flying elephant film
+tarzan|Ape man of the jungle
+aladdin|Disney genie film
+mulan|Disney warrior princess
+hercules|Disney demigod film
+gladiator|Russell Crowe Roman epic
+inception|Nolan dream heist
+memento|Backwards Nolan thriller
+tenet|Nolan time-bending film
+dunkirk|Nolan WWII film
+barbie|Gerwig doll film
+joker|Phoenix Oscar role
+batman|Caped Crusader
+superman|Man of Steel
+thor|Marvel hammer hero
+hulk|Green Avenger
+blade|Vampire hunter Wesley Snipes
+rocky|Stallone boxing film
+rambo|Stallone war hero
+grease|Travolta musical
+fargo|Coen snowy crime film
+psycho|Hitchcock shower film
+vertigo|Hitchcock fear-of-heights film
+scarface|Pacino gangster film
+heat|Pacino and De Niro crime film
+saw|Horror franchise with a puzzle killer
+scream|Ghostface film
+halloween|Michael Myers film
+carrie|King's prom horror film
+it|Pennywise film
+us|Peele doppelganger horror
+nope|Peele UFO film
+hanks|Tom of Forrest Gump
+cruise|Tom of Top Gun
+pitt|Brad of Fight Club
+depp|Johnny of Pirates
+damon|Matt of Good Will Hunting
+clooney|George of Ocean's Eleven
+streep|Meryl, many-time nominee
+roberts|Julia of Pretty Woman
+kidman|Nicole
+portman|Natalie of Black Swan
+hathaway|Anne of Les Mis
+stone|Emma of La La Land
+gosling|Ryan of Drive
+reeves|Keanu of The Matrix
+denzel|Washington's first name
+oscar|Academy statuette
+emmy|TV's Oscar
+bafta|British film award
+nolan|Christopher, Inception director
+spielberg|Jaws director
+kubrick|2001 director
+scorsese|Taxi Driver director
+tarantino|Pulp Fiction director
+hitchcock|Master of suspense
+lucas|George of Star Wars
+coppola|Godfather director
+burton|Tim of Beetlejuice
+fincher|Fight Club director
+cameron|Avatar director
+lee|Spike or Ang
+yoda|Small green Jedi
+vader|Darth of the Sith
+leia|Princess of Alderaan
+luke|Skywalker
+neo|Matrix hero
+frodo|Hobbit with the Ring
+gandalf|Grey wizard
+bond|Agent 007
+simba|Lion King cub
+nemo|Lost clownfish
+dory|Forgetful blue tang
+woody|Toy Story cowboy
+buzz|Lightyear
+elsa|Snow queen
+olaf|Frozen snowman
+anna|Elsa's sister
+mufasa|Simba's father
+scene|Part of a film
+script|Screenplay
+actor|Film performer
+cast|Film's actors
+crew|Behind-the-scenes team
+plot|Story line
+sequel|Follow-up film
+prequel|Earlier-set follow-up
+remake|New version of a film
+trailer|Film preview
+credits|End titles
+cameo|Brief star appearance
+stunt|Dangerous action scene
+cut|Director's edit call
+take|Filmed attempt
+reel|Film spool
+film|Motion picture
+movie|Flick
+cinema|Movie theater
+screen|Where films play
+studio|Film production company
+premiere|Opening night
+genre|Film category
+drama|Serious film type
+comedy|Funny film type
+horror|Scary film type
+western|Cowboy film type
+musical|Film with songs
+noir|Dark crime genre
+thriller|Suspense film
+popcorn|Cinema snack
+imax|Giant screen format
+pixar|Toy Story studio
+disney|Mouse House
+marvel|Avengers franchise
